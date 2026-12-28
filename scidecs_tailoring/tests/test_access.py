@@ -21,6 +21,10 @@ class TestAccess(TailorCommon):
         for name in ("base_price", "price_total", "net_unit", "fabric_price", "discount"):
             with self.assertRaises(AccessError):
                 own.read([name])
+        for record in (self.shirt, self.env["tailor.choice"].search([], limit=1)):
+            record.with_user(self.worker).read(["name"])
+            with self.assertRaises(AccessError):
+                record.with_user(self.worker).read(["price"])
         for model in ("tailor.order", "tailor.order.line", "tailor.delivery", "tailor.pay.plan", "account.move"):
             with self.subTest(model=model), self.assertRaises(AccessError):
                 env[model].search([]).read()

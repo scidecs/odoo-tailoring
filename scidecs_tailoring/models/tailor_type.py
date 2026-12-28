@@ -3,7 +3,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 from . import compat
-from .tailor_branch import MANAGER
+from .tailor_branch import COUNTER, MANAGER
 
 GENDERS = [("men", "Men"), ("women", "Women"), ("boys", "Boys"), ("girls", "Girls"), ("all", "Everyone")]
 
@@ -22,7 +22,7 @@ class TailorGarmentType(models.Model):
     for_who = fields.Selection(GENDERS, string="For", default="all", required=True)
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
-    price = fields.Monetary(string="Making Price", required=True)
+    price = fields.Monetary(string="Making Price", required=True, groups=COUNTER)
     tax_ids = fields.Many2many("account.tax", string="Taxes", check_company=True, default=lambda self: self.env.company.sudo().account_sale_tax_id,
                                domain="[('type_tax_use', '=', 'sale'), ('company_id', '=', company_id)]")
     product_id = fields.Many2one("product.product", string="Product", readonly=True, copy=False, ondelete="restrict",
@@ -155,7 +155,7 @@ class TailorChoice(models.Model):
     currency_id = fields.Many2one(related="company_id.currency_id")
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
-    price = fields.Monetary(string="Extra Price")
+    price = fields.Monetary(string="Extra Price", groups=COUNTER)
     image_128 = fields.Image(string="Sketch", max_width=256, max_height=256)
 
     compat.sql_constraints(locals(), ("positive", "CHECK(price >= 0)", "An extra price can't be negative."))

@@ -11,7 +11,7 @@ class TailorDelivery(models.Model):
     """What was handed over at one time, with one Odoo invoice of exactly the same total. Or what was taken back, with a credit note."""
     _name = "tailor.delivery"
     _description = "Delivery"
-    _inherit = ["mail.thread"]
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "date desc, id desc"
     _check_company_auto = True
 
