@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paper_tag" model="report.paperformat">
+        <field name="name">Garment Tag (80 x 50 mm)</field>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">50</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">2</field>
+        <field name="margin_bottom">2</field>
+        <field name="margin_left">2</field>
+        <field name="margin_right">2</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="report_slip" model="ir.actions.report">
+        <field name="name">Order Slip</field><field name="model">tailor.order</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.slip_document</field><field name="print_report_name">'Order %s' % object.name</field>
+        <field name="binding_model_id" ref="model_tailor_order"/>
+    </record>
+    <record id="report_card" model="ir.actions.report">
+        <field name="name">Job Card</field><field name="model">tailor.garment</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.card_document</field>
+        <field name="binding_model_id" ref="model_tailor_garment"/>
+    </record>
+    <record id="report_tag" model="ir.actions.report">
+        <field name="name">Garment Tags</field><field name="model">tailor.garment</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.tag_document</field><field name="paperformat_id" ref="paper_tag"/>
+        <field name="binding_model_id" ref="model_tailor_garment"/>
+    </record>
+    <record id="report_bill" model="ir.actions.report">
+        <field name="name">Delivery Bill</field><field name="model">tailor.delivery</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.bill_document</field><field name="print_report_name">'Bill %s' % object.name</field>
+        <field name="binding_model_id" ref="model_tailor_delivery"/>
+    </record>
+    <record id="report_jobwork" model="ir.actions.report">
+        <field name="name">Sent-Out Slip</field><field name="model">tailor.jobwork</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.jobwork_document</field>
+        <field name="binding_model_id" ref="model_tailor_jobwork"/>
+    </record>
+    <record id="report_measures" model="ir.actions.report">
+        <field name="name">Measurements</field><field name="model">tailor.measure.set</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.measures_document</field>
+        <field name="binding_model_id" ref="model_tailor_measure_set"/>
+    </record>
+    <record id="report_statement" model="ir.actions.report">
+        <field name="name">Pay Statement</field><field name="model">tailor.pay.statement</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_tailoring.statement_document</field>
+        <field name="binding_model_id" ref="model_tailor_pay_statement"/>
+    </record>
+
+    <template id="barcode"><img alt="Barcode" t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=600&amp;height=120' % code" t-att-style="style"/></template>
+
+    <template id="slip_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Order <span t-field="o.name"/></h2>
+                <table class="table table-sm table-borderless"><tr>
+                    <td><b t-field="o.client_id"/><t t-if="o.phone"><br/><span t-field="o.phone"/></t></td>
+                    <td>Ordered: <span t-field="o.date"/><t t-if="o.trial_date and o.garment_ids.trial_ids"><br/>Trial: <b t-field="o.trial_date"/></t><t t-if="o.promised_date and o.kind != 'counter'"><br/>Ready by: <b t-field="o.promised_date"/></t><t t-if="o.urgent"><br/><b>Urgent</b></t></td>
+                    <td class="text-end"><span t-field="o.branch_id"/><t t-if="o.branch_id.phone"><br/><span t-field="o.branch_id.phone"/></t></td>
+                </tr></table>
+                <table class="table table-sm">
+                    <thead><tr><th>No.</th><th>Item</th><th class="text-end">Qty</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="o.garment_ids.filtered(lambda g: g.state != 'cancelled')" t-as="g">
+                            <td><span t-field="g.code"/></td>
+                            <td><b t-out="g._short()"/><t t-if="g.design_text"><br/><small t-field="g.design_text"/></t><t t-if="g.fabric_from == 'own' and g.cloth_id"><br/><small>Your fabric: <span t-field="g.cloth_id"/></small></t><t t-if="g.fabric_from == 'stock'"><br/><small>Fabric: <span t-field="g.fabric_id"/>, <span t-field="g.fabric_planned"/> <span t-field="g.fabric_id.uom_id"/></small></t><t t-if="g.promised_date and g.promised_date != o.promised_date"><br/><small>Ready by <span t-field="g.promised_date"/></small></t></td>
+                            <td class="text-end"><span t-field="g.quantity"/></td><td class="text-end"><span t-field="g.price_total"/></td></tr>
+                        <tr t-foreach="o.line_ids.filtered(lambda l: not l.cancelled)" t-as="line"><td></td><td><span t-field="line.name"/></td><td class="text-end"><span t-field="line.quantity"/></td><td class="text-end"><span t-field="line.price_total"/></td></tr>
+                    </tbody>
+                </table>
+                <table class="table table-sm w-50 ms-auto">
+                    <tr t-if="o.amount_tax"><td>Tax included</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                    <tr><td><b>Total</b></td><td class="text-end"><b t-field="o.amount_total"/></td></tr>
+                    <tr t-if="o.amount_paid"><td>Paid</td><td class="text-end"><span t-field="o.amount_paid"/></td></tr>
+                    <tr><td><b>Still to pay</b></td><td class="text-end"><b t-field="o.balance"/></td></tr>
+                </table>
+                <t t-set="cloths" t-value="o.garment_ids.cloth_id"/>
+                <t t-if="cloths"><h5>Fabric You Gave Us</h5><p><t t-foreach="cloths" t-as="c"><span t-field="c.name"/>: <span t-field="c.description"/>, <span t-field="c.metres"/> m<t t-if="c.faults"> (<span t-field="c.faults"/>)</t><br/></t></p></t>
+                <p t-if="o.note" t-field="o.note"/>
+                <p t-if="o.branch_id.terms" class="text-muted" t-field="o.branch_id.terms"/>
+                <div class="mt-3"><t t-call="scidecs_tailoring.barcode"><t t-set="code" t-value="o.name"/><t t-set="style">width: 50mm; height: 12mm;</t></t></div>
+                <p class="text-muted"><small>This is an order slip, not a tax invoice.</small></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="card_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout">
+            <div class="page">
+                <table class="table table-sm table-borderless mb-2"><tr>
+                    <td><h2 class="mb-0"><span t-field="o.code"/></h2><h3 class="mb-0"><t t-if="o.quantity &gt; 1"><span t-field="o.quantity"/> x </t><span t-field="o.type_id"/></h3>
+                        <div>For <b t-out="(o.person_id or o.client_id).name"/><t t-if="o.set_id.is_size">, size <b t-field="o.set_id.size"/></t></div></td>
+                    <td class="text-end"><t t-if="o.code"><t t-call="scidecs_tailoring.barcode"><t t-set="code" t-value="o.code"/><t t-set="style">width: 60mm; height: 14mm;</t></t></t>
+                        <div>Ready by <b t-field="o.promised_date"/></div><div t-if="o.trial_date">Trial <b t-field="o.trial_date"/></div><h4 t-if="o.urgent" class="mb-0">URGENT</h4></td>
+                </tr></table>
+                <t t-if="o.set_id"><h5>Measurements (<span t-field="o.set_id.unit"/>)</h5>
+                    <table class="table table-sm table-bordered">
+                        <t t-set="lines" t-value="o.set_id.line_ids.filtered('value')"/>
+                        <tr t-foreach="range(0, len(lines), 3)" t-as="i"><t t-foreach="range(i, i + 3)" t-as="n"><t t-if="n &lt; len(lines)"><td><span t-field="lines[n].field_id"/><t t-if="lines[n].note"><br/><small t-field="lines[n].note"/></t></td><td class="text-end"><b t-field="lines[n].shown"/></td></t><t t-else=""><td></td><td></td></t></t></tr>
+                    </table>
+                    <p t-if="o.set_id.note" t-field="o.set_id.note"/></t>
+                <p t-else=""><b>No measurements yet.</b></p>
+                <p t-if="o.person_id.likes">Fit and style: <b t-field="o.person_id.likes"/></p>
+                <t t-if="o.design_ids.filtered(lambda d: d.choice_id or d.note)"><h5>Design</h5>
+                    <table class="table table-sm"><tr t-foreach="o.design_ids.filtered(lambda d: d.choice_id or d.note)" t-as="d"><td style="width: 35%;"><span t-field="d.group_id"/></td><td><b t-field="d.choice_id"/><t t-if="d.note"> <span t-field="d.note"/></t></td></tr></table></t>
+                <p t-if="o.fabric_from != 'none'">Fabric: <b><t t-if="o.fabric_from == 'own'"><span t-field="o.cloth_id"/><t t-if="o.cloth_id.shelf"> (<span t-field="o.cloth_id.shelf"/>)</t></t><t t-else=""><span t-field="o.fabric_id"/></t></b>, <span t-field="o.fabric_planned"/> m planned</p>
+                <p t-if="o.trim_ids">Trims: <t t-foreach="o.trim_ids" t-as="t"><span t-field="t.quantity"/> <span t-field="t.product_id"/><t t-if="not t_last">, </t></t></p>
+                <p t-if="o.note"><b>Instructions:</b> <span t-field="o.note"/></p>
+                <p t-foreach="o.rework_ids" t-as="r"><b t-field="r.reason"/>: <span t-field="r.what"/></p>
+                <table class="table table-sm table-bordered"><thead><tr><th>Step</th><th>Pieces</th><th>Done By</th><th>Date</th></tr></thead>
+                    <tbody><tr t-foreach="o.task_ids" t-as="task"><td><span t-field="task.stage_id"/></td><td><span t-field="task.quantity"/></td><td><span t-field="task.staff_id"/></td><td><span t-field="task.done_date"/></td></tr></tbody></table>
+                <div t-if="o.photo_ids"><t t-foreach="o.photo_ids[:4]" t-as="photo"><div class="d-inline-block me-2" t-if="photo.image_512"><img alt="Design" t-att-src="image_data_uri(photo.image_512)" style="max-width: 80mm; max-height: 80mm;"/><br/><small t-field="photo.name"/></div></t></div>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="tag_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-foreach="range(o.quantity)" t-as="n"><t t-call="web.basic_layout">
+            <div class="page" style="font-size: 12px; line-height: 1.25;">
+                <table style="width: 100%;"><tr><td style="font-size: 20px; font-weight: bold;"><span t-field="o.code"/></td><td style="text-align: right;"><t t-if="o.urgent"><b>URGENT</b></t><t t-if="o.quantity &gt; 1"> <t t-out="n + 1"/>/<t t-out="o.quantity"/></t></td></tr></table>
+                <div style="font-size: 14px; font-weight: bold;"><span t-field="o.type_id"/><t t-if="o.set_id.is_size">, size <span t-field="o.set_id.size"/></t></div>
+                <div><span t-out="(o.person_id or o.client_id).name"/></div>
+                <div>Ready by <span t-field="o.promised_date"/></div>
+                <div style="text-align: center; margin-top: 4px;"><t t-call="scidecs_tailoring.barcode"><t t-set="code" t-value="o.code"/><t t-set="style">width: 95%; height: 14mm;</t></t></div>
+            </div>
+        </t></t></t></t>
+    </template>
+
+    <template id="bill_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2><t t-if="o.kind == 'back'">Refund </t><t t-else="">Bill </t><span t-field="o.name"/></h2>
+                <p>Customer: <b t-field="o.client_id"/><br/>Order: <span t-field="o.order_id"/>, <span t-field="o.date"/><t t-if="o.received_by"><br/>Handed to: <span t-field="o.received_by"/></t></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody><tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.name"/></td><td class="text-end"><span t-field="line.quantity"/></td>
+                        <td class="text-end"><span t-if="line.part != 'again'" t-out="line.price_unit" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td><td class="text-end"><span t-field="line.price_total"/></td></tr></tbody>
+                </table>
+                <table class="table table-sm w-50 ms-auto">
+                    <tr><td>Before tax</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr><tr><td>Tax</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                    <tr><td><b>This bill</b></td><td class="text-end"><b t-field="o.amount_total"/></td></tr>
+                    <tr t-if="o.order_id.amount_open"><td>Not delivered yet</td><td class="text-end"><span t-field="o.order_id.amount_open"/></td></tr>
+                    <tr><td>Paid on this order</td><td class="text-end"><span t-field="o.order_id.amount_paid"/></td></tr>
+                    <tr><td><b>Still to pay</b></td><td class="text-end"><b t-field="o.order_id.balance"/></td></tr>
+                </table>
+                <p class="text-muted">This is a summary, not a tax invoice.<t t-if="o.invoice_id"> Invoice: <span t-field="o.sudo().invoice_id.name"/></t></p>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="jobwork_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Work Sent Out <span t-field="o.name"/></h2>
+                <p>To: <b t-field="o.staff_id"/><t t-if="o.phone">, <span t-field="o.phone"/></t><br/>Sent on: <span t-field="o.date"/><t t-if="o.due_date"><br/>Back by: <b t-field="o.due_date"/></t></p>
+                <table class="table table-sm"><thead><tr><th>Tag</th><th>Garment</th><th>Work</th><th>Design</th><th class="text-end">Pieces</th><th style="white-space: nowrap;">Back On</th></tr></thead>
+                    <tbody><tr t-foreach="o.task_ids" t-as="task"><td style="white-space: nowrap;"><span t-field="task.garment_id.code"/></td><td><span t-field="task.type_id"/></td><td><span t-field="task.stage_id"/><t t-if="task.todo"><br/><small t-field="task.todo"/></t></td><td><small t-field="task.garment_id.design_text"/></td><td class="text-end"><span t-field="task.quantity"/></td><td><span t-field="task.done_date"/></td></tr></tbody></table>
+                <p t-if="o.note" t-field="o.note"/>
+                <table class="table table-borderless mt-5"><tr><td>Given by: ____________________</td><td class="text-end">Received by: ____________________</td></tr></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="measures_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2 t-field="o.name"/>
+                <p t-if="o.taken_by_id">Taken by <span t-field="o.taken_by_id"/></p>
+                <table class="table table-sm w-50"><thead><tr><th>Measurement</th><th class="text-end"><span t-field="o.unit"/></th></tr></thead>
+                    <tbody><tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.field_id"/><t t-if="line.note"> <small t-field="line.note"/></t></td><td class="text-end"><b t-field="line.shown"/></td></tr></tbody></table>
+                <p t-if="o.note" t-field="o.note"/>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="statement_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout">
+            <div class="page">
+                <h2>Pay Statement</h2>
+                <p><b t-field="o.staff_id"/><br/><span t-field="o.date_from"/> - <span t-field="o.date_to"/></p>
+                <table class="table table-sm">
+                    <tbody><tr t-foreach="o.line_ids" t-as="line"><td><span t-field="line.name"/></td><td class="text-end"><span t-field="line.amount"/></td></tr></tbody>
+                    <tfoot><tr><td><b>Earned</b></td><td class="text-end"><b t-field="o.earned"/></td></tr>
+                        <tr t-if="o.advances"><td>Already paid as advance</td><td class="text-end"><span t-field="o.advances"/></td></tr>
+                        <tr><td><b>To pay</b></td><td class="text-end"><b t-field="o.to_pay"/></td></tr></tfoot>
+                </table>
+                <t t-if="o.earning_ids"><h4>Work in Detail</h4>
+                    <table class="table table-sm"><thead><tr><th>Date</th><th>For</th><th class="text-end">Pieces</th><th class="text-end">Rate</th><th class="text-end">Earned</th></tr></thead>
+                        <tbody><tr t-foreach="o.earning_ids.sorted('date')" t-as="c"><td><span t-field="c.date"/></td><td><span t-field="c.name"/></td><td class="text-end"><span t-field="c.quantity"/></td><td class="text-end"><span t-field="c.rate"/></td><td class="text-end"><span t-field="c.amount"/></td></tr></tbody></table></t>
+                <p class="text-muted">Salary deductions such as provident fund or income tax are not worked out here.</p>
+            </div>
+        </t></t></t>
+    </template>
+</odoo>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="scidecs_tailoring.Today">
+        <div class="o_tailor_today h-100 overflow-auto">
+            <t t-if="this.state.data">
+                <div t-if="this.state.data.empty" class="text-center p-5"><h2>No shop yet</h2><p class="text-muted">A manager can add one under Settings, Shops.</p></div>
+                <div t-elif="!this.state.data.has_types" class="text-center p-5 mx-auto" style="max-width: 560px;">
+                    <img src="/scidecs_tailoring/static/description/icon.png" alt="" class="mb-3 mx-auto d-block" style="width: 72px;"/>
+                    <t t-if="this.state.data.manager">
+                        <h2>Start with what you make</h2>
+                        <p class="text-muted">Load common garments with their measurements, designs and steps, then set your prices. Or add your own under Settings.</p>
+                        <button class="btn btn-primary btn-lg" t-on-click="() => this.starter()">Load Starter List</button>
+                    </t>
+                    <t t-else=""><h2>Nothing to show yet</h2><p class="text-muted">Ask a manager to add the garments you make.</p></t>
+                </div>
+                <div t-else="" class="o_tailor_in">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <div class="o_tailor_find flex-grow-1">
+                            <input type="search" class="form-control form-control-lg" placeholder="Scan a tag, or type an order, name or phone number" aria-label="Find a garment or customer" autocomplete="off" t-att-value="this.state.text" t-on-input="(ev) => this.type(ev)" t-on-keydown="(ev) => this.key(ev)"/>
+                        </div>
+                        <t t-if="this.state.data.counter">
+                            <button class="btn btn-primary btn-lg" t-on-click="() => this.newOrder()">New Order</button>
+                            <button class="btn btn-secondary btn-lg" t-on-click="() => this.counterSale()">Counter Sale</button>
+                            <select t-if="this.state.data.branches.length gt 1" class="form-select form-select-lg w-auto" aria-label="Shop" t-on-change="(ev) => this.pickBranch(ev)">
+                                <t t-foreach="this.state.data.branches" t-as="b" t-key="b.id"><option t-att-value="b.id" t-att-selected="b.id === this.state.data.branch_id" t-out="b.name"/></t>
+                            </select>
+                        </t>
+                    </div>
+
+                    <div t-if="this.state.found" class="mb-4">
+                        <div t-if="!this.state.found.garments.length and !this.state.found.clients.length" class="o_tailor_card p-4 text-muted">Nothing found.</div>
+                        <div t-if="this.state.found.garments.length" class="o_tailor_card p-3 mb-2">
+                            <t t-foreach="this.state.found.garments" t-as="g" t-key="g.id">
+                                <div class="o_tailor_line">
+                                    <a href="#" class="o_tailor_code" t-on-click.prevent="() => this.open('tailor.garment', g.id)" t-out="g.code or g.order"/>
+                                    <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold"><t t-out="g.what"/><small t-if="g.urgent" class="o_tailor_urgent">Urgent</small></span><small class="text-muted"><t t-out="g.client"/><t t-if="g.date">, promised <t t-out="g.date"/></t><t t-if="g.balance">, to pay <t t-out="g.balance"/></t></small></span>
+                                    <span class="o_tailor_stage" t-attf-class="{{g.late ? 'o_tailor_bad' : ''}}"><t t-out="g.stage"/><small t-if="g.staff" class="d-block" t-out="g.staff"/></span>
+                                    <button t-if="this.state.data.counter and g.kind === 'trial'" class="btn btn-secondary btn-sm" t-on-click="() => this.run('tailor.garment', g.id, 'action_trial')">Trial Result</button>
+                                    <button t-if="this.state.data.counter and g.state === 'ready'" class="btn btn-primary btn-sm" t-on-click="() => this.run('tailor.garment', g.id, 'action_deliver')">Deliver</button>
+                                    <button t-if="this.state.data.counter" class="btn btn-secondary btn-sm" t-on-click="() => this.open('tailor.order', g.order_id)">Order</button>
+                                </div>
+                            </t>
+                        </div>
+                        <div t-if="this.state.found.clients.length" class="o_tailor_card p-3">
+                            <t t-foreach="this.state.found.clients" t-as="c" t-key="c.id">
+                                <div class="o_tailor_line">
+                                    <span class="flex-grow-1 min-w-0"><a href="#" class="d-block fw-bold" t-on-click.prevent="() => this.open('tailor.client', c.id)" t-out="c.name"/><small class="text-muted"><t t-out="c.phone"/><t t-if="c.owes"><t t-if="c.phone">, </t>to pay <t t-out="c.owes"/></t></small></span>
+                                    <button class="btn btn-secondary btn-sm" t-on-click="() => this.newOrder(c.id, c.company)">New Order</button>
+                                </div>
+                            </t>
+                        </div>
+                        <button class="btn btn-link px-0 mt-1" t-on-click="() => this.clear()">Clear</button>
+                    </div>
+
+                    <div class="o_tailor_numbers mb-4" t-if="this.state.data.stats.length">
+                        <t t-foreach="this.state.data.stats" t-as="s" t-key="s.key"><button class="o_tailor_card" t-attf-class="{{s.bad and s.count ? 'o_tailor_bad' : ''}}" t-on-click="() => this.openList(s.key)"><b t-out="s.count"/><span t-out="s.label"/></button></t>
+                    </div>
+
+                    <div class="o_tailor_card p-3 mb-3" t-if="this.state.data.mine.length or !this.state.data.counter">
+                        <h3 class="h5 mb-3">My Work</h3>
+                        <p t-if="!this.state.data.mine.length" class="text-muted mb-0">No open work for you.</p>
+                        <t t-foreach="this.state.data.mine" t-as="m" t-key="m.id">
+                            <div class="o_tailor_line" t-attf-class="{{m.turn ? '' : 'o_tailor_later'}}">
+                                <a href="#" class="o_tailor_code" t-on-click.prevent="() => this.open('tailor.garment', m.garment_id)" t-out="m.code"/>
+                                <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold"><t t-out="m.stage"/>: <t t-out="m.what"/><small t-if="m.urgent" class="o_tailor_urgent">Urgent</small></span><small t-attf-class="{{m.late ? 'text-danger' : 'text-muted'}}"><t t-if="m.date">Due <t t-out="m.date"/></t><t t-if="!m.turn">, waits for an earlier step</t></small><small t-if="m.todo" class="d-block" t-out="m.todo"/></span>
+                                <button t-if="m.turn and m.state === 'todo'" class="btn btn-secondary btn-sm" t-on-click="() => this.task(m.id, 'start')">Start</button>
+                                <button t-if="m.turn" class="btn btn-primary btn-sm" t-on-click="() => this.task(m.id, 'done')">Done</button>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="o_tailor_two" t-if="this.state.data.counter">
+                        <div class="o_tailor_card p-3">
+                            <h3 class="h5 mb-3">Trials Today</h3>
+                            <p t-if="!this.state.data.trials.length" class="text-muted mb-0">No trials today.</p>
+                            <t t-foreach="this.state.data.trials" t-as="t" t-key="t.id">
+                                <div class="o_tailor_line">
+                                    <a href="#" class="o_tailor_code" t-on-click.prevent="() => this.open('tailor.garment', t.garment_id)" t-out="t.code"/>
+                                    <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold" t-out="t.who"/><small class="text-muted"><t t-out="t.what"/><t t-if="t.old">, was planned for <t t-out="t.old"/></t></small><small t-if="!t.ready" class="d-block text-danger">Still in <t t-out="t.stage"/></small></span>
+                                    <button t-if="t.phone" class="btn btn-secondary btn-sm" t-on-click="() => this.run('tailor.trial', t.id, 'action_whatsapp')">WhatsApp</button>
+                                    <button t-if="t.ready" class="btn btn-primary btn-sm" t-on-click="() => this.run('tailor.trial', t.id, 'action_result')">Result</button>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="o_tailor_card p-3">
+                            <h3 class="h5 mb-3">To Finish in the Next 3 Days</h3>
+                            <p t-if="!this.state.data.due.length" class="text-muted mb-0">Nothing is due.</p>
+                            <t t-foreach="this.state.data.due" t-as="g" t-key="g.id">
+                                <div class="o_tailor_line">
+                                    <a href="#" class="o_tailor_code" t-on-click.prevent="() => this.open('tailor.garment', g.id)" t-out="g.code"/>
+                                    <span class="flex-grow-1 min-w-0"><span class="d-block fw-bold"><t t-out="g.what"/><small t-if="g.urgent" class="o_tailor_urgent">Urgent</small></span><small t-attf-class="{{g.late ? 'text-danger' : 'text-muted'}}"><t t-out="g.client"/>, <t t-out="g.date"/></small></span>
+                                    <span class="o_tailor_stage"><t t-out="g.stage"/><small t-if="g.staff" class="d-block text-muted" t-out="g.staff"/></span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
