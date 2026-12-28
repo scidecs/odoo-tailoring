@@ -39,7 +39,7 @@ class TestOrders(TailorCommon):
         action = cut.with_user(self.desk).action_done()
         self.assertEqual(action["res_model"], "tailor.cut")
         self.env(user=self.desk)["tailor.cut"].with_context(**action["context"]).create({"used": 3.3}).action_done()
-        self.assertEqual((suit.fabric_used, round(suit.fabric_diff, 2), round(cloth.left, 2)), (3.3, 0.3, 0.5))
+        self.assertEqual((round(suit.fabric_used, 2), round(suit.fabric_diff, 2), round(cloth.left, 2)), (3.3, 0.3, 0.5))
         cloth.with_user(self.desk).action_return()
         self.assertEqual((round(cloth.returned, 2), round(cloth.left, 2)), (0.5, 0))
         with self.assertRaises(UserError):
