@@ -1,0 +1,19 @@
+.o_tailor_today {
+    background: var(--o-webclient-background-color, #f8f9fa);
+    .o_tailor_in { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+    .o_tailor_find { min-width: 260px; }
+    .o_tailor_card { background: var(--o-view-background-color, #fff); border: 1px solid var(--border-color, #dee2e6); border-radius: 6px; color: inherit; }
+    .o_tailor_numbers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        button { text-align: left; padding: 14px 16px; b { display: block; font-size: 1.7rem; line-height: 1.15; font-weight: 600; } }
+        .o_tailor_bad b { color: #c0392b; } }
+    .o_tailor_two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+    .o_tailor_line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border-top: 1px solid var(--border-color, #e9ecef); padding: 10px 0;
+        &:first-of-type { border-top: 0; }
+        > .flex-grow-1 { flex: 1 1 150px; } }
+    .o_tailor_code { flex: 0 0 76px; font-weight: 600; }
+    .o_tailor_stage { flex: 0 0 auto; min-width: 84px; text-align: right; }
+    .o_tailor_bad .o_tailor_stage, .o_tailor_stage.o_tailor_bad { color: #c0392b; }
+    .o_tailor_urgent { background: #fdf0cf; color: #5c4300; border-radius: 4px; padding: 1px 8px; margin-left: 8px; font-weight: 600; }
+    .o_tailor_later { opacity: .65; }
+    .min-w-0 { min-width: 0; }
+}

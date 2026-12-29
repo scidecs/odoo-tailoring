@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_tailor_branch_company" model="ir.rule">
+        <field name="name">tailor.branch: own companies</field>
+        <field name="model_id" ref="model_tailor_branch"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_stage_company" model="ir.rule">
+        <field name="name">tailor.stage: own companies</field>
+        <field name="model_id" ref="model_tailor_stage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_staff_company" model="ir.rule">
+        <field name="name">tailor.staff: own companies</field>
+        <field name="model_id" ref="model_tailor_staff"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_measure_field_company" model="ir.rule">
+        <field name="name">tailor.measure.field: own companies</field>
+        <field name="model_id" ref="model_tailor_measure_field"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_garment_type_company" model="ir.rule">
+        <field name="name">tailor.garment.type: own companies</field>
+        <field name="model_id" ref="model_tailor_garment_type"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_type_measure_company" model="ir.rule">
+        <field name="name">tailor.type.measure: own companies</field>
+        <field name="model_id" ref="model_tailor_type_measure"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_type_trim_company" model="ir.rule">
+        <field name="name">tailor.type.trim: own companies</field>
+        <field name="model_id" ref="model_tailor_type_trim"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_choice_group_company" model="ir.rule">
+        <field name="name">tailor.choice.group: own companies</field>
+        <field name="model_id" ref="model_tailor_choice_group"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_choice_company" model="ir.rule">
+        <field name="name">tailor.choice: own companies</field>
+        <field name="model_id" ref="model_tailor_choice"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_client_company" model="ir.rule">
+        <field name="name">tailor.client: own companies</field>
+        <field name="model_id" ref="model_tailor_client"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_client_own" model="ir.rule">
+        <field name="name">tailor.client: own work</field>
+        <field name="model_id" ref="model_tailor_client"/>
+        <field name="domain_force">[('worn_ids.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_client_all" model="ir.rule">
+        <field name="name">tailor.client: all</field>
+        <field name="model_id" ref="model_tailor_client"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_measure_set_company" model="ir.rule">
+        <field name="name">tailor.measure.set: own companies</field>
+        <field name="model_id" ref="model_tailor_measure_set"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_measure_set_own" model="ir.rule">
+        <field name="name">tailor.measure.set: own work</field>
+        <field name="model_id" ref="model_tailor_measure_set"/>
+        <field name="domain_force">['|', ('is_size', '=', True), ('garment_ids.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_measure_set_all" model="ir.rule">
+        <field name="name">tailor.measure.set: all</field>
+        <field name="model_id" ref="model_tailor_measure_set"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_measure_line_company" model="ir.rule">
+        <field name="name">tailor.measure.line: own companies</field>
+        <field name="model_id" ref="model_tailor_measure_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_measure_line_own" model="ir.rule">
+        <field name="name">tailor.measure.line: own work</field>
+        <field name="model_id" ref="model_tailor_measure_line"/>
+        <field name="domain_force">['|', ('set_id.is_size', '=', True), ('set_id.garment_ids.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_measure_line_all" model="ir.rule">
+        <field name="name">tailor.measure.line: all</field>
+        <field name="model_id" ref="model_tailor_measure_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_cloth_company" model="ir.rule">
+        <field name="name">tailor.cloth: own companies</field>
+        <field name="model_id" ref="model_tailor_cloth"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_cloth_own" model="ir.rule">
+        <field name="name">tailor.cloth: own work</field>
+        <field name="model_id" ref="model_tailor_cloth"/>
+        <field name="domain_force">[('garment_ids.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_cloth_all" model="ir.rule">
+        <field name="name">tailor.cloth: all</field>
+        <field name="model_id" ref="model_tailor_cloth"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_order_company" model="ir.rule">
+        <field name="name">tailor.order: own companies</field>
+        <field name="model_id" ref="model_tailor_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_order_line_company" model="ir.rule">
+        <field name="name">tailor.order.line: own companies</field>
+        <field name="model_id" ref="model_tailor_order_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_garment_company" model="ir.rule">
+        <field name="name">tailor.garment: own companies</field>
+        <field name="model_id" ref="model_tailor_garment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_garment_own" model="ir.rule">
+        <field name="name">tailor.garment: own work</field>
+        <field name="model_id" ref="model_tailor_garment"/>
+        <field name="domain_force">[('task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_garment_all" model="ir.rule">
+        <field name="name">tailor.garment: all</field>
+        <field name="model_id" ref="model_tailor_garment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_garment_design_company" model="ir.rule">
+        <field name="name">tailor.garment.design: own companies</field>
+        <field name="model_id" ref="model_tailor_garment_design"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_garment_design_own" model="ir.rule">
+        <field name="name">tailor.garment.design: own work</field>
+        <field name="model_id" ref="model_tailor_garment_design"/>
+        <field name="domain_force">[('garment_id.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_garment_design_all" model="ir.rule">
+        <field name="name">tailor.garment.design: all</field>
+        <field name="model_id" ref="model_tailor_garment_design"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_garment_photo_company" model="ir.rule">
+        <field name="name">tailor.garment.photo: own companies</field>
+        <field name="model_id" ref="model_tailor_garment_photo"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_garment_photo_own" model="ir.rule">
+        <field name="name">tailor.garment.photo: own work</field>
+        <field name="model_id" ref="model_tailor_garment_photo"/>
+        <field name="domain_force">[('garment_id.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_garment_photo_all" model="ir.rule">
+        <field name="name">tailor.garment.photo: all</field>
+        <field name="model_id" ref="model_tailor_garment_photo"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_garment_trim_company" model="ir.rule">
+        <field name="name">tailor.garment.trim: own companies</field>
+        <field name="model_id" ref="model_tailor_garment_trim"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_garment_trim_own" model="ir.rule">
+        <field name="name">tailor.garment.trim: own work</field>
+        <field name="model_id" ref="model_tailor_garment_trim"/>
+        <field name="domain_force">[('garment_id.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_garment_trim_all" model="ir.rule">
+        <field name="name">tailor.garment.trim: all</field>
+        <field name="model_id" ref="model_tailor_garment_trim"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_task_company" model="ir.rule">
+        <field name="name">tailor.task: own companies</field>
+        <field name="model_id" ref="model_tailor_task"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_task_own" model="ir.rule">
+        <field name="name">tailor.task: own work</field>
+        <field name="model_id" ref="model_tailor_task"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_task_all" model="ir.rule">
+        <field name="name">tailor.task: all</field>
+        <field name="model_id" ref="model_tailor_task"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_jobwork_company" model="ir.rule">
+        <field name="name">tailor.jobwork: own companies</field>
+        <field name="model_id" ref="model_tailor_jobwork"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_jobwork_own" model="ir.rule">
+        <field name="name">tailor.jobwork: own work</field>
+        <field name="model_id" ref="model_tailor_jobwork"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_jobwork_all" model="ir.rule">
+        <field name="name">tailor.jobwork: all</field>
+        <field name="model_id" ref="model_tailor_jobwork"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_trial_company" model="ir.rule">
+        <field name="name">tailor.trial: own companies</field>
+        <field name="model_id" ref="model_tailor_trial"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_trial_own" model="ir.rule">
+        <field name="name">tailor.trial: own work</field>
+        <field name="model_id" ref="model_tailor_trial"/>
+        <field name="domain_force">[('garment_id.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_trial_all" model="ir.rule">
+        <field name="name">tailor.trial: all</field>
+        <field name="model_id" ref="model_tailor_trial"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_rework_company" model="ir.rule">
+        <field name="name">tailor.rework: own companies</field>
+        <field name="model_id" ref="model_tailor_rework"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_rework_own" model="ir.rule">
+        <field name="name">tailor.rework: own work</field>
+        <field name="model_id" ref="model_tailor_rework"/>
+        <field name="domain_force">[('garment_id.task_ids.staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_rework_all" model="ir.rule">
+        <field name="name">tailor.rework: all</field>
+        <field name="model_id" ref="model_tailor_rework"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+    </record>
+    <record id="rule_tailor_delivery_company" model="ir.rule">
+        <field name="name">tailor.delivery: own companies</field>
+        <field name="model_id" ref="model_tailor_delivery"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_delivery_line_company" model="ir.rule">
+        <field name="name">tailor.delivery.line: own companies</field>
+        <field name="model_id" ref="model_tailor_delivery_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_pay_plan_company" model="ir.rule">
+        <field name="name">tailor.pay.plan: own companies</field>
+        <field name="model_id" ref="model_tailor_pay_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_pay_rate_company" model="ir.rule">
+        <field name="name">tailor.pay.rate: own companies</field>
+        <field name="model_id" ref="model_tailor_pay_rate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_earning_company" model="ir.rule">
+        <field name="name">tailor.earning: own companies</field>
+        <field name="model_id" ref="model_tailor_earning"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_earning_own" model="ir.rule">
+        <field name="name">tailor.earning: own work</field>
+        <field name="model_id" ref="model_tailor_earning"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_earning_all" model="ir.rule">
+        <field name="name">tailor.earning: all</field>
+        <field name="model_id" ref="model_tailor_earning"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_manager'))]"/>
+    </record>
+    <record id="rule_tailor_pay_statement_company" model="ir.rule">
+        <field name="name">tailor.pay.statement: own companies</field>
+        <field name="model_id" ref="model_tailor_pay_statement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_pay_statement_own" model="ir.rule">
+        <field name="name">tailor.pay.statement: own work</field>
+        <field name="model_id" ref="model_tailor_pay_statement"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id), ('state', '!=', 'draft')]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_pay_statement_all" model="ir.rule">
+        <field name="name">tailor.pay.statement: all</field>
+        <field name="model_id" ref="model_tailor_pay_statement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_manager'))]"/>
+    </record>
+    <record id="rule_tailor_pay_statement_line_company" model="ir.rule">
+        <field name="name">tailor.pay.statement.line: own companies</field>
+        <field name="model_id" ref="model_tailor_pay_statement_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_pay_statement_line_own" model="ir.rule">
+        <field name="name">tailor.pay.statement.line: own work</field>
+        <field name="model_id" ref="model_tailor_pay_statement_line"/>
+        <field name="domain_force">[('statement_id.staff_id.user_id', '=', user.id), ('statement_id.state', '!=', 'draft')]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_pay_statement_line_all" model="ir.rule">
+        <field name="name">tailor.pay.statement.line: all</field>
+        <field name="model_id" ref="model_tailor_pay_statement_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_manager'))]"/>
+    </record>
+    <record id="rule_tailor_advance_company" model="ir.rule">
+        <field name="name">tailor.advance: own companies</field>
+        <field name="model_id" ref="model_tailor_advance"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_tailor_advance_own" model="ir.rule">
+        <field name="name">tailor.advance: own work</field>
+        <field name="model_id" ref="model_tailor_advance"/>
+        <field name="domain_force">[('staff_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_staff'))]"/>
+    </record>
+    <record id="rule_tailor_advance_all" model="ir.rule">
+        <field name="name">tailor.advance: all</field>
+        <field name="model_id" ref="model_tailor_advance"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_manager'))]"/>
+    </record>
+    <record id="rule_account_move_tailor_only" model="ir.rule">
+        <field name="name">account.move: tailoring orders only</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="domain_force">[('tailor_order_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_account_move_line_tailor_only" model="ir.rule">
+        <field name="name">account.move.line: tailoring orders only</field>
+        <field name="model_id" ref="account.model_account_move_line"/>
+        <field name="domain_force">[('move_id.tailor_order_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_account_payment_tailor_only" model="ir.rule">
+        <field name="name">account.payment: tailoring orders only</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="domain_force">[('tailor_order_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_tailoring.group_tailor_counter'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- Odoo has no such rule of its own for payments: without it the counter rule above would also limit
+         accountants and administrators. Odoo does have them for account.move and account.move.line. -->
+    <record id="rule_account_payment_accounting_all" model="ir.rule">
+        <field name="name">account.payment: all for accounting roles</field>
+        <field name="model_id" ref="account.model_account_payment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('account.group_account_invoice')), (4, ref('account.group_account_readonly'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailor_garment_list" model="ir.ui.view">
+        <field name="name">tailor.garment.list</field>
+        <field name="model">tailor.garment</field>
+        <field name="arch" type="xml">
+<list decoration-danger="late" decoration-muted="state in ('cancelled', 'refunded')"><header><button name="action_give_work" string="Give Work" type="object" groups="scidecs_tailoring.group_tailor_counter"/><button name="action_print_tags" string="Print Tags" type="object"/><button name="action_print_card" string="Job Cards" type="object"/></header><field name="late" column_invisible="1"/><field name="code"/><field name="type_id"/><field name="person_id"/><field name="client_id" optional="show"/><field name="size" optional="show"/><field name="quantity" optional="show"/><field name="stage_id"/><field name="staff_id"/><field name="promised_date"/><field name="trial_date" optional="hide"/><field name="urgent" optional="show"/><field name="rework_count" optional="hide"/><field name="fabric_planned" optional="hide"/><field name="fabric_used" optional="hide"/><field name="state" widget="badge" decoration-info="state in ('confirmed', 'work')" decoration-warning="state == 'part'" decoration-success="state in ('done', 'ready', 'delivered')" decoration-danger="state in ('cancelled', 'refunded')"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_garment_kanban" model="ir.ui.view">
+        <field name="name">tailor.garment.kanban</field>
+        <field name="model">tailor.garment</field>
+        <field name="arch" type="xml">
+<kanban default_group_by="stage_id" records_draggable="1" group_create="0" quick_create="0" highlight_color="color"><field name="color"/><field name="urgent"/><field name="late"/><field name="set_missing"/>
+    <templates><t t-name="card"><div class="d-flex justify-content-between"><b><field name="code"/></b><span t-if="record.urgent.raw_value" class="badge text-bg-warning">Urgent</span></div>
+        <div><t t-if="record.quantity.raw_value > 1"><field name="quantity"/> x </t><field name="type_id"/><t t-if="record.size.raw_value">, size <field name="size"/></t></div><div class="text-muted"><field name="person_id"/></div>
+        <div class="d-flex justify-content-between"><span t-attf-class="{{record.late.raw_value ? 'text-danger' : ''}}"><field name="promised_date"/></span><field name="staff_id"/></div><div t-if="record.set_missing.raw_value" class="text-warning">No measurements</div></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_tailor_garment_form" model="ir.ui.view">
+        <field name="name">tailor.garment.form</field>
+        <field name="model">tailor.garment</field>
+        <field name="arch" type="xml">
+<form><field name="refunded_percent" invisible="1"/><header>
+        <button name="action_trial" string="Trial Result" type="object" class="btn-primary" invisible="stage_kind != 'trial'" groups="scidecs_tailoring.group_tailor_counter"/>
+        <button name="action_deliver" string="Deliver" type="object" class="btn-primary" invisible="state != 'ready'" groups="scidecs_tailoring.group_tailor_counter"/>
+        <button name="action_give_work" string="Give Work" type="object" invisible="state != 'work'" groups="scidecs_tailoring.group_tailor_counter"/>
+        <button name="action_trial" string="Plan a Trial" type="object" invisible="state not in ('work', 'ready') or trial_date" groups="scidecs_tailoring.group_tailor_counter"/>
+        <button name="action_problem" string="Alteration or Problem" type="object" invisible="state not in ('work', 'ready', 'delivered')" groups="scidecs_tailoring.group_tailor_counter"/>
+        <button name="action_whatsapp" string="WhatsApp" type="object" invisible="state not in ('work', 'ready')" groups="scidecs_tailoring.group_tailor_counter"/>
+        <button name="action_print_tags" string="Print Tag" type="object" invisible="not code"/><button name="action_print_card" string="Job Card" type="object" invisible="not id"/>
+        <button name="action_refund" string="Take Back and Refund" type="object" invisible="state != 'delivered' or not billed" groups="scidecs_tailoring.group_tailor_manager"/>
+        <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('work', 'ready') or billed" groups="scidecs_tailoring.group_tailor_counter"/>
+        <field name="state" widget="badge" decoration-info="state in ('confirmed', 'work')" decoration-warning="state == 'part'" decoration-success="state in ('done', 'ready', 'delivered')" decoration-danger="state in ('cancelled', 'refunded')" invisible="not code"/>
+    </header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="client_id" invisible="1"/><field name="stage_kind" invisible="1"/><field name="billed" invisible="1"/><field name="late" invisible="1"/><field name="fabric_taken" invisible="1"/><field name="fabric_short" invisible="1"/><field name="set_missing" invisible="1"/>
+    <div class="oe_button_box" name="button_box"><button name="action_open_order" type="object" class="oe_stat_button" invisible="not id" groups="scidecs_tailoring.group_tailor_counter"><div class="o_stat_info"><span class="o_stat_text">Order</span></div></button></div>
+    <div class="oe_title" invisible="not code"><h1><field name="code"/></h1></div>
+    <group><group><field name="type_id" options="{'no_create': True}"/><field name="person_id" context="{'default_parent_id': client_id}"/><field name="set_id" context="{'default_client_id': person_id, 'default_type_id': type_id}"/><field name="quantity"/></group>
+        <group><field name="promised_date"/><field name="stage_id" readonly="1" invisible="not stage_id"/><field name="staff_id" invisible="not staff_id"/><field name="trial_date" invisible="not trial_date"/><field name="came_back" invisible="not came_back"/><field name="rework_count" invisible="not rework_count"/></group></group>
+    <div class="alert alert-warning" role="status" invisible="not fabric_short">There is not enough of this fabric.</div>
+    <notebook>
+        <page string="Design" name="design"><field name="design_ids"><list editable="bottom"><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="type_id" column_invisible="1"/><field name="sequence" column_invisible="1"/><field name="group_id" options="{'no_create': True, 'no_open': True}"/><field name="choice_id" context="{'default_group_id': group_id}" options="{'no_open': True}"/><field name="note"/><field name="price"/></list></field>
+            <group><field name="measures" invisible="not set_id"/><field name="note" placeholder="Anything the workshop must know"/></group></page>
+        <page string="Photos" name="photos"><field name="photo_ids" mode="kanban"><kanban><templates><t t-name="card"><field name="image_512" widget="image" options="{'size': [220, 220]}"/><field name="name"/></t></templates></kanban><form><group><field name="name"/><field name="image_1920" widget="image" string="Picture"/></group></form></field></page>
+        <page string="Fabric and Trims" name="fabric"><group><group><field name="fabric_from" widget="radio"/></group><group><field name="cloth_id" invisible="fabric_from != 'own'" required="fabric_from == 'own'" context="{'default_client_id': client_id}"/><field name="fabric_id" invisible="fabric_from != 'stock'" required="fabric_from == 'stock'"/><field name="fabric_planned" invisible="fabric_from == 'none'"/><field name="fabric_price" invisible="fabric_from != 'stock'"/><field name="fabric_used" invisible="fabric_from == 'none' or not fabric_taken"/><field name="fabric_diff" invisible="not fabric_taken"/></group></group>
+            <field name="trim_ids" invisible="not code"><list editable="bottom"><field name="product_id"/><field name="quantity"/><field name="uom_id"/><field name="taken"/></list></field></page>
+        <page string="Price" name="price" groups="scidecs_tailoring.group_tailor_counter"><group><group><field name="base_price"/><field name="design_extra"/><field name="discount"/><field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/></group><group><field name="net_unit" widget="monetary"/><field name="fabric_net" invisible="fabric_from != 'stock'"/><field name="price_total"/><field name="refunded_percent" invisible="not refunded_percent"/></group></group></page>
+        <page string="Steps" name="steps" invisible="not code"><field name="task_ids" context="{'default_garment_id': id}"><list editable="bottom" decoration-muted="state == 'done'"><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="stage_id" readonly="state == 'done'" options="{'no_create': True}"/><field name="quantity" readonly="state == 'done'"/><field name="staff_id" readonly="state == 'done'" options="{'no_create': True}"/><field name="due_date" optional="show"/><field name="done_date"/><field name="kind" optional="show"/><field name="pay" optional="hide" readonly="state == 'done'"/><field name="rate" optional="hide" readonly="state == 'done' or pay != 'rate'"/><field name="earned" optional="hide"/><field name="state" widget="badge"/>
+            <button name="action_done" string="Done" type="object" class="btn-link" invisible="state == 'done' or not id"/><button name="action_reopen" string="Open Again" type="object" class="btn-link" invisible="state != 'done'" groups="scidecs_tailoring.group_tailor_counter"/></list></field>
+            <separator string="Trials" invisible="not trial_ids"/><field name="trial_ids" invisible="not trial_ids" readonly="1"><list><field name="date"/><field name="state"/><field name="note"/></list></field>
+            <separator string="Alterations and Problems" invisible="not rework_ids"/><field name="rework_ids" invisible="not rework_ids" readonly="1"><list><field name="date"/><field name="reason"/><field name="what"/><field name="charged"/><field name="lost_metres" optional="hide"/></list></field></page>
+    </notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_tailor_garment_search" model="ir.ui.view">
+        <field name="name">tailor.garment.search</field>
+        <field name="model">tailor.garment</field>
+        <field name="arch" type="xml">
+<search><field name="code"/><field name="person_id"/><field name="client_id"/><field name="type_id"/><field name="staff_id"/>
+    <filter name="here" string="In the Workshop" domain="[('state', 'in', ('work', 'ready'))]"/><filter name="late" string="Late" domain="[('state', '=', 'work'), ('promised_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/><filter name="week" string="Due in 7 Days" domain="[('state', 'in', ('work', 'ready')), ('promised_date', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+    <filter name="urgent" string="Urgent" domain="[('urgent', '=', True)]"/><separator/><filter name="nobody" string="With Nobody" domain="[('state', '=', 'work'), ('staff_id', '=', False)]"/><filter name="bare" string="No Measurements" domain="[('set_missing', '=', True)]"/>
+    <separator/><filter name="again" string="Altered Twice or More" domain="[('rework_count', '&gt;', 1)]"/><filter name="back" string="Came Back" domain="[('came_back', '=', True)]"/>
+    <group><filter name="by_stage" string="Stage" context="{'group_by': 'stage_id'}"/><filter name="by_staff" string="Now With" context="{'group_by': 'staff_id'}"/><filter name="by_type" string="Garment" context="{'group_by': 'type_id'}"/><filter name="by_client" string="Customer" context="{'group_by': 'client_id'}"/><filter name="by_day" string="Promised" context="{'group_by': 'promised_date:day'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_tailor_garment_calendar" model="ir.ui.view">
+        <field name="name">tailor.garment.calendar</field>
+        <field name="model">tailor.garment</field>
+        <field name="arch" type="xml">
+<calendar date_start="promised_date" color="type_id" mode="month"><field name="code"/><field name="type_id"/><field name="person_id"/></calendar>
+        </field>
+    </record>
+    <record id="view_tailor_garment_pivot" model="ir.ui.view">
+        <field name="name">tailor.garment.pivot</field>
+        <field name="model">tailor.garment</field>
+        <field name="arch" type="xml">
+<pivot><field name="type_id" type="row"/><field name="fabric_planned" type="measure"/><field name="fabric_used" type="measure"/><field name="fabric_diff" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_tailor_board" model="ir.actions.act_window">
+        <field name="name">Workshop Board</field><field name="res_model">tailor.garment</field><field name="view_mode">kanban,list,calendar,form</field>
+        <field name="domain">[('state', 'in', ('work', 'ready'))]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing in the workshop</p><p>Confirm an order and its garments appear here. Drag a card when a stage is finished.</p></field>
+    </record>
+    <record id="action_tailor_garment" model="ir.actions.act_window">
+        <field name="name">All Garments</field><field name="res_model">tailor.garment</field><field name="view_mode">list,kanban,calendar,form</field>
+        <field name="context">{'search_default_here': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No garments yet</p><p>Garments are added on an order.</p></field>
+    </record>
+    <record id="action_tailor_fabric_report" model="ir.actions.act_window">
+        <field name="name">Fabric Used</field><field name="res_model">tailor.garment</field><field name="view_mode">pivot,list,form</field>
+        <field name="domain">[('fabric_taken', '=', True)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing cut yet</p><p>Planned and used metres are compared here once garments are cut.</p></field>
+    </record>
+    <record id="view_tailor_task_list" model="ir.ui.view">
+        <field name="name">tailor.task.list</field>
+        <field name="model">tailor.task</field>
+        <field name="arch" type="xml">
+<list decoration-danger="late" decoration-muted="state == 'done'" create="0"><header><button name="action_done" string="Done" type="object"/></header><field name="late" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="garment_id"/><field name="stage_id"/><field name="todo" optional="show"/><field name="quantity" sum="Pieces"/><field name="staff_id"/><field name="due_date" optional="show"/><field name="promised_date"/><field name="done_date" optional="hide"/><field name="turn"/><field name="earned" optional="hide" sum="Pay"/><field name="state" widget="badge" decoration-info="state == 'doing'" decoration-success="state == 'done'"/><button name="action_done" string="Done" type="object" class="btn-link" invisible="state == 'done' or not turn"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_task_form" model="ir.ui.view">
+        <field name="name">tailor.task.form</field>
+        <field name="model">tailor.task</field>
+        <field name="arch" type="xml">
+<form create="0"><field name="pay" invisible="1"/><header><button name="action_start" string="Start" type="object" class="btn-secondary" invisible="state != 'todo' or not turn"/><button name="action_done" string="Done" type="object" class="btn-primary" invisible="state == 'done'"/><button name="action_reopen" string="Open Again" type="object" invisible="state != 'done'" groups="scidecs_tailoring.group_tailor_counter"/><field name="state" widget="statusbar"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="turn" invisible="1"/>
+    <group><group><field name="garment_id"/><field name="stage_id" readonly="1"/><field name="todo" invisible="not todo"/><field name="quantity" readonly="state == 'done'"/></group><group><field name="staff_id" readonly="state == 'done'" options="{'no_create': True}"/><field name="given_date"/><field name="due_date"/><field name="promised_date"/><field name="done_date"/><field name="jobwork_id" invisible="not jobwork_id"/></group></group>
+    <group string="Pay" groups="scidecs_tailoring.group_tailor_manager"><group><field name="pay" readonly="state == 'done'"/><field name="rate" invisible="pay != 'rate'" readonly="state == 'done'"/></group><group><field name="earned"/></group></group></sheet></form>
+        </field>
+    </record>
+    <record id="view_tailor_task_search" model="ir.ui.view">
+        <field name="name">tailor.task.search</field>
+        <field name="model">tailor.task</field>
+        <field name="arch" type="xml">
+<search><field name="garment_id"/><field name="staff_id"/><field name="stage_id"/><field name="type_id"/><filter name="open" string="Open" domain="[('state', '!=', 'done'), ('garment_state', 'in', ('work', 'ready'))]"/><filter name="done" string="Done" domain="[('state', '=', 'done')]"/><filter name="nobody" string="With Nobody" domain="[('staff_id', '=', False), ('state', '!=', 'done')]"/><filter name="outside" string="Outside" domain="[('jobwork_id', '!=', False), ('state', '!=', 'done')]"/><separator/><filter name="done_date" string="Done On" date="done_date"/>
+    <group><filter name="by_staff" string="Person" context="{'group_by': 'staff_id'}"/><filter name="by_stage" string="Step" context="{'group_by': 'stage_id'}"/><filter name="by_type" string="Garment" context="{'group_by': 'type_id'}"/><filter name="by_month" string="Month Done" context="{'group_by': 'done_date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_tailor_task_pivot" model="ir.ui.view">
+        <field name="name">tailor.task.pivot</field>
+        <field name="model">tailor.task</field>
+        <field name="arch" type="xml">
+<pivot><field name="staff_id" type="row"/><field name="stage_id" type="col"/><field name="quantity" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_tailor_task_graph" model="ir.ui.view">
+        <field name="name">tailor.task.graph</field>
+        <field name="model">tailor.task</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="staff_id"/><field name="stage_id"/><field name="quantity" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="action_tailor_task" model="ir.actions.act_window">
+        <field name="name">Work by Person</field><field name="res_model">tailor.task</field><field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1, 'search_default_by_staff': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No open work</p><p>Steps appear when an order is confirmed.</p></field>
+    </record>
+    <record id="action_tailor_task_report" model="ir.actions.act_window">
+        <field name="name">Work per Tailor</field><field name="res_model">tailor.task</field><field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No finished work yet</p><p>Finished pieces per person and step.</p></field>
+    </record>
+    <record id="view_tailor_jobwork_list" model="ir.ui.view">
+        <field name="name">tailor.jobwork.list</field>
+        <field name="model">tailor.jobwork</field>
+        <field name="arch" type="xml">
+<list decoration-danger="late" create="0"><field name="late" column_invisible="1"/><field name="name"/><field name="staff_id"/><field name="date"/><field name="due_date"/><field name="piece_count"/><field name="back_count"/><field name="state" widget="badge" decoration-success="state == 'back'" decoration-info="state == 'out'" decoration-warning="state == 'part'"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_jobwork_form" model="ir.ui.view">
+        <field name="name">tailor.jobwork.form</field>
+        <field name="model">tailor.jobwork</field>
+        <field name="arch" type="xml">
+<form create="0"><header><button name="action_all_back" string="All Came Back" type="object" class="btn-primary" invisible="state == 'back'"/><button name="action_print" string="Print Slip" type="object"/><field name="state" widget="statusbar"/></header><sheet><field name="company_id" invisible="1"/>
+    <div class="oe_title"><h1><field name="name"/></h1></div><group><group><field name="staff_id"/><field name="phone" widget="phone"/></group><group><field name="date"/><field name="due_date"/><field name="piece_count"/><field name="back_count"/></group></group>
+    <field name="task_ids"><list><field name="garment_id"/><field name="stage_id"/><field name="quantity"/><field name="done_date" string="Back On"/><field name="state" widget="badge"/><button name="action_done" string="Came Back" type="object" class="btn-link" invisible="state == 'done'"/></list></field><field name="note" placeholder="Instructions"/></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_tailor_jobwork_search" model="ir.ui.view">
+        <field name="name">tailor.jobwork.search</field>
+        <field name="model">tailor.jobwork</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="staff_id"/><filter name="open" string="Not Back Yet" domain="[('state', '!=', 'back')]"/><filter name="late" string="Late" domain="[('state', '!=', 'back'), ('due_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/><group><filter name="by_staff" string="Sent To" context="{'group_by': 'staff_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_tailor_jobwork" model="ir.actions.act_window">
+        <field name="name">Sent Out</field><field name="res_model">tailor.jobwork</field><field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing is outside</p><p>Choose garments on the board list, press Give Work, and pick someone who works outside.</p></field>
+    </record>
+    <record id="view_tailor_trial_list" model="ir.ui.view">
+        <field name="name">tailor.trial.list</field>
+        <field name="model">tailor.trial</field>
+        <field name="arch" type="xml">
+<list create="0" default_order="date, id"><field name="date"/><field name="garment_id"/><field name="client_id"/><field name="phone" optional="show"/><field name="stage_id"/><field name="state" widget="badge" decoration-success="state == 'ok'" decoration-warning="state == 'change'"/><field name="note" optional="hide"/><button name="action_whatsapp" string="WhatsApp" type="object" class="btn-link" invisible="state != 'planned' or not phone"/><button name="action_result" string="Result" type="object" class="btn-link" invisible="state != 'planned'"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_trial_form" model="ir.ui.view">
+        <field name="name">tailor.trial.form</field>
+        <field name="model">tailor.trial</field>
+        <field name="arch" type="xml">
+<form create="0"><header><button name="action_result" string="Trial Result" type="object" class="btn-primary" invisible="state != 'planned'"/><button name="action_whatsapp" string="WhatsApp" type="object" invisible="state != 'planned' or not phone"/></header><sheet><field name="company_id" invisible="1"/><group><group><field name="garment_id" readonly="1"/><field name="client_id"/><field name="phone" widget="phone"/></group><group><field name="date" readonly="state != 'planned'"/><field name="state"/><field name="note" invisible="not note" readonly="1"/></group></group></sheet></form>
+        </field>
+    </record>
+    <record id="view_tailor_trial_search" model="ir.ui.view">
+        <field name="name">tailor.trial.search</field>
+        <field name="model">tailor.trial</field>
+        <field name="arch" type="xml">
+<search><field name="garment_id"/><field name="client_id"/><filter name="planned" string="Planned" domain="[('state', '=', 'planned')]"/><filter name="today" string="Today or Before" domain="[('state', '=', 'planned'), ('date', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/><group><filter name="by_day" string="Day" context="{'group_by': 'date:day'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_tailor_trial_calendar" model="ir.ui.view">
+        <field name="name">tailor.trial.calendar</field>
+        <field name="model">tailor.trial</field>
+        <field name="arch" type="xml">
+<calendar date_start="date" mode="week" color="branch_id"><field name="garment_id"/><field name="client_id"/><field name="phone"/></calendar>
+        </field>
+    </record>
+    <record id="action_tailor_trial" model="ir.actions.act_window">
+        <field name="name">Trials</field><field name="res_model">tailor.trial</field><field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_planned': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No trials planned</p><p>Garments with a trial get one when the order is confirmed.</p></field>
+    </record>
+    <record id="view_tailor_rework_list" model="ir.ui.view">
+        <field name="name">tailor.rework.list</field>
+        <field name="model">tailor.rework</field>
+        <field name="arch" type="xml">
+<list create="0" edit="0"><field name="date"/><field name="garment_id"/><field name="client_id"/><field name="reason"/><field name="what"/><field name="fault_id" optional="show"/><field name="lost_metres" optional="show" sum="Metres"/><field name="charged"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_rework_form" model="ir.ui.view">
+        <field name="name">tailor.rework.form</field>
+        <field name="model">tailor.rework</field>
+        <field name="arch" type="xml">
+<form create="0"><sheet><field name="company_id" invisible="1"/><group><group><field name="garment_id"/><field name="client_id"/><field name="date"/><field name="reason"/></group><group><field name="charged"/><field name="fault_id"/><field name="lost_metres"/></group></group><field name="what"/><field name="task_ids"><list><field name="stage_id"/><field name="staff_id"/><field name="quantity"/><field name="state" widget="badge"/></list></field></sheet></form>
+        </field>
+    </record>
+    <record id="view_tailor_rework_search" model="ir.ui.view">
+        <field name="name">tailor.rework.search</field>
+        <field name="model">tailor.rework</field>
+        <field name="arch" type="xml">
+<search><field name="garment_id"/><field name="client_id"/><field name="fault_id"/><group><filter name="by_reason" string="Reason" context="{'group_by': 'reason'}"/><filter name="by_type" string="Garment" context="{'group_by': 'type_id'}"/><filter name="by_fault" string="Mistake By" context="{'group_by': 'fault_id'}"/><filter name="by_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_tailor_rework_pivot" model="ir.ui.view">
+        <field name="name">tailor.rework.pivot</field>
+        <field name="model">tailor.rework</field>
+        <field name="arch" type="xml">
+<pivot><field name="reason" type="row"/><field name="date" type="col" interval="month"/></pivot>
+        </field>
+    </record>
+    <record id="action_tailor_rework" model="ir.actions.act_window">
+        <field name="name">Alterations and Problems</field><field name="res_model">tailor.rework</field><field name="view_mode">list,pivot,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing had to be changed yet</p><p>Open a garment and press Alteration or Problem.</p></field>
+    </record>
+</odoo>
