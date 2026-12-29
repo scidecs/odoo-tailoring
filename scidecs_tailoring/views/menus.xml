@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_tailor_today" model="ir.actions.client">
+        <field name="name">Today</field>
+        <field name="tag">scidecs_tailoring.today</field>
+    </record>
+    <menuitem id="menu_scidecs_tailoring_root" name="Tailoring &amp; Boutique" sequence="90"
+              web_icon="scidecs_tailoring,static/description/icon.png" groups="group_tailor_staff"/>
+    <menuitem id="menu_tailor_today" name="Today" parent="menu_scidecs_tailoring_root" action="action_tailor_today" sequence="1"/>
+    <menuitem id="menu_tailor_orders" name="Orders" parent="menu_scidecs_tailoring_root" sequence="5" groups="group_tailor_counter"/>
+    <menuitem id="menu_tailor_order" name="Orders" parent="menu_tailor_orders" action="action_tailor_order" sequence="1"/>
+    <menuitem id="menu_tailor_counter" name="Counter Sales" parent="menu_tailor_orders" action="action_tailor_order_counter" sequence="2"/>
+    <menuitem id="menu_tailor_delivery" name="Deliveries" parent="menu_tailor_orders" action="action_tailor_delivery" sequence="3"/>
+    <menuitem id="menu_tailor_clients" name="Customers" parent="menu_scidecs_tailoring_root" sequence="10"/>
+    <menuitem id="menu_tailor_client" name="Customers" parent="menu_tailor_clients" action="action_tailor_client" sequence="1"/>
+    <menuitem id="menu_tailor_set" name="Measurements" parent="menu_tailor_clients" action="action_tailor_measure_set" sequence="2"/>
+    <menuitem id="menu_tailor_cloth" name="Customer's Fabric" parent="menu_tailor_clients" action="action_tailor_cloth" sequence="3" groups="group_tailor_counter"/>
+    <menuitem id="menu_tailor_workshop" name="Workshop" parent="menu_scidecs_tailoring_root" sequence="15"/>
+    <menuitem id="menu_tailor_board" name="Board" parent="menu_tailor_workshop" action="action_tailor_board" sequence="1"/>
+    <menuitem id="menu_tailor_garment" name="All Garments" parent="menu_tailor_workshop" action="action_tailor_garment" sequence="2"/>
+    <menuitem id="menu_tailor_task" name="Work by Person" parent="menu_tailor_workshop" action="action_tailor_task" sequence="3"/>
+    <menuitem id="menu_tailor_jobwork" name="Sent Out" parent="menu_tailor_workshop" action="action_tailor_jobwork" sequence="4"/>
+    <menuitem id="menu_tailor_trial" name="Trials" parent="menu_tailor_workshop" action="action_tailor_trial" sequence="5"/>
+    <menuitem id="menu_tailor_rework" name="Alterations and Problems" parent="menu_tailor_workshop" action="action_tailor_rework" sequence="6" groups="group_tailor_counter"/>
+    <menuitem id="menu_tailor_team" name="Team" parent="menu_scidecs_tailoring_root" sequence="20"/>
+    <menuitem id="menu_tailor_staff" name="Tailors and Job Workers" parent="menu_tailor_team" action="action_tailor_staff" sequence="1"/>
+    <menuitem id="menu_tailor_earning" name="Earnings" parent="menu_tailor_team" action="action_tailor_earning" sequence="2"/>
+    <menuitem id="menu_tailor_statement" name="Pay Statements" parent="menu_tailor_team" action="action_tailor_pay_statement" sequence="3"/>
+    <menuitem id="menu_tailor_advance" name="Advances" parent="menu_tailor_team" action="action_tailor_advance" sequence="4"/>
+    <menuitem id="menu_tailor_advance_give" name="Give Advance" parent="menu_tailor_team" action="action_tailor_staff_payment" sequence="5" groups="group_tailor_manager"/>
+    <menuitem id="menu_tailor_reports" name="Reports" parent="menu_scidecs_tailoring_root" sequence="30" groups="group_tailor_manager"/>
+    <menuitem id="menu_tailor_sales" name="Sales" parent="menu_tailor_reports" action="action_tailor_sales" sequence="1"/>
+    <menuitem id="menu_tailor_work_report" name="Work per Tailor" parent="menu_tailor_reports" action="action_tailor_task_report" sequence="2"/>
+    <menuitem id="menu_tailor_fabric_report" name="Fabric Used" parent="menu_tailor_reports" action="action_tailor_fabric_report" sequence="3"/>
+    <menuitem id="menu_tailor_config" name="Settings" parent="menu_scidecs_tailoring_root" sequence="90" groups="group_tailor_manager"/>
+    <menuitem id="menu_tailor_type" name="Garments" parent="menu_tailor_config" action="action_tailor_garment_type" sequence="1"/>
+    <menuitem id="menu_tailor_size" name="Standard Sizes" parent="menu_tailor_config" action="action_tailor_size_chart" sequence="2"/>
+    <menuitem id="menu_tailor_field" name="Measurements List" parent="menu_tailor_config" action="action_tailor_measure_field" sequence="3"/>
+    <menuitem id="menu_tailor_stage" name="Stages" parent="menu_tailor_config" action="action_tailor_stage" sequence="4"/>
+    <menuitem id="menu_tailor_plan" name="Pay Plans" parent="menu_tailor_config" action="action_tailor_pay_plan" sequence="5"/>
+    <menuitem id="menu_tailor_branch" name="Shops" parent="menu_tailor_config" action="action_tailor_branch" sequence="6"/>
+</odoo>

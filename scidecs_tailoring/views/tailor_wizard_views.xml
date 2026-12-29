@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailor_payment_form" model="ir.ui.view">
+        <field name="name">tailor.payment.form</field>
+        <field name="model">tailor.payment</field>
+        <field name="arch" type="xml">
+<form><field name="order_id" invisible="1"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="refund" invisible="1"/>
+    <group><group><field name="amount_total"/><field name="amount_paid"/></group><group><field name="balance" string="Still to Pay" invisible="refund"/><field name="balance" string="To Give Back (below zero)" invisible="not refund"/><field name="left"/></group></group>
+    <field name="line_ids"><tree editable="bottom"><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="journal_id" options="{'no_create': True}"/><field name="amount"/><field name="reference"/></tree></field>
+    <footer><button name="action_pay" string="Record Payment" type="object" class="btn-primary" invisible="refund"/><button name="action_pay" string="Give Back" type="object" class="btn-primary" invisible="not refund"/><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_deliver_form" model="ir.ui.view">
+        <field name="name">tailor.deliver.form</field>
+        <field name="model">tailor.deliver</field>
+        <field name="arch" type="xml">
+<form><field name="order_id" invisible="1"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="has_products" invisible="1"/>
+    <field name="line_ids"><tree editable="bottom" create="0" delete="0"><field name="garment_id" readonly="1" force_save="1"/><field name="ready"/><field name="ordered"/><field name="quantity"/></tree></field>
+    <p class="text-muted" invisible="not waiting"><field name="waiting" class="oe_inline"/> piece(s) are still in the workshop and stay on the order.</p>
+    <group invisible="not has_products"><field name="product_line_ids" widget="many2many_tags" options="{'no_create': True}"/></group>
+    <group><group><field name="now_total"/><field name="to_pay"/><field name="received_by"/></group><group><field name="amount"/><field name="journal_id" options="{'no_create': True}" invisible="not amount" required="amount &gt; 0"/><field name="reference" invisible="not amount"/><field name="print_bill"/></group></group>
+    <footer><button name="action_deliver" string="Deliver" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_cancel_form" model="ir.ui.view">
+        <field name="name">tailor.cancel.form</field>
+        <field name="model">tailor.cancel</field>
+        <field name="arch" type="xml">
+<form><field name="order_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <group><field name="garment_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="line_ids" widget="many2many_tags" options="{'no_create': True}"/></group>
+    <group><group><field name="charge"/><field name="reason"/></group><group><field name="paid"/></group></group>
+    <p class="text-muted">Work already done keeps its pay, and fabric that was cut stays used.</p>
+    <footer><button name="action_cancel" string="Cancel These" type="object" class="btn-danger" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_refund_form" model="ir.ui.view">
+        <field name="name">tailor.refund.form</field>
+        <field name="model">tailor.refund</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="order_id" invisible="1"/>
+    <group><field name="garment_id"/><field name="percent"/><field name="reason"/><field name="journal_id" options="{'no_create': True}"/></group>
+    <p class="text-muted">Makes a credit note for the garment and its fabric. Extra alteration charges are not included.</p>
+    <footer><button name="action_refund" string="Refund" type="object" class="btn-danger" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_staff_payment_form" model="ir.ui.view">
+        <field name="name">tailor.staff.payment.form</field>
+        <field name="model">tailor.staff.payment</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="statement_id" invisible="1"/>
+    <group><field name="staff_id" invisible="statement_id" required="not statement_id" options="{'no_create': True}"/><field name="to_pay" invisible="not statement_id"/><field name="amount" invisible="statement_id"/><field name="journal_id" options="{'no_create': True}"/><field name="note" invisible="statement_id"/></group>
+    <footer><button name="action_pay" string="Pay" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="action_tailor_staff_payment" model="ir.actions.act_window">
+        <field name="name">Give Advance</field><field name="res_model">tailor.staff.payment</field><field name="view_mode">form</field><field name="target">new</field>
+    </record>
+    <record id="view_tailor_give_form" model="ir.ui.view">
+        <field name="name">tailor.give.form</field>
+        <field name="model">tailor.give</field>
+        <field name="arch" type="xml">
+<form><field name="company_id" invisible="1"/><field name="single" invisible="1"/><field name="outside" invisible="1"/>
+    <group><field name="garment_ids" widget="many2many_tags" options="{'no_create': True}"/></group>
+    <group><group><field name="stage_id" options="{'no_create': True}"/><field name="staff_id" options="{'no_create': True}"/><field name="quantity" invisible="not single"/></group><group><field name="due_date"/></group></group>
+    <p class="text-muted" invisible="not outside">This person works outside: a slip with these garments is made, ready to print.</p>
+    <field name="note" invisible="not outside" placeholder="Instructions for the slip"/>
+    <footer><button name="action_give" string="Give Work" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_cut_form" model="ir.ui.view">
+        <field name="name">tailor.cut.form</field>
+        <field name="model">tailor.cut</field>
+        <field name="arch" type="xml">
+<form><field name="task_id" invisible="1"/><group><field name="garment_id"/><field name="planned"/><field name="used"/></group>
+    <p class="text-muted">Fabric from your shelf leaves stock now.</p>
+    <footer><button name="action_done" string="Cut and Done" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_trial_result_form" model="ir.ui.view">
+        <field name="name">tailor.trial.result.form</field>
+        <field name="model">tailor.trial.result</field>
+        <field name="arch" type="xml">
+<form><field name="trial_id" invisible="1"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <group><field name="garment_id"/><field name="result" widget="radio"/></group>
+    <group invisible="result != 'change'"><field name="what" required="result == 'change'" placeholder="For example: sleeve 1 cm shorter, waist looser"/><field name="staff_id" options="{'no_create': True}"/><field name="charge"/><field name="again"/></group>
+    <footer><button name="action_save" string="Save" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_problem_form" model="ir.ui.view">
+        <field name="name">tailor.problem.form</field>
+        <field name="model">tailor.problem</field>
+        <field name="arch" type="xml">
+<form><field name="fault_id" invisible="1"/><field name="pay" invisible="1"/><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="is_manager" invisible="1"/><field name="ordered" invisible="1"/>
+    <group><group><field name="garment_id"/><field name="reason"/><field name="quantity" invisible="ordered == 1"/></group><group><field name="charge"/><field name="lost_metres"/></group></group>
+    <group><field name="what" placeholder="For example: let out the waist by 2 cm"/><field name="stage_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="staff_id" options="{'no_create': True}"/></group>
+    <group string="Pay" groups="scidecs_tailoring.group_tailor_manager"><group><field name="pay"/><field name="rate" invisible="pay != 'rate'"/></group><group><field name="fault_id" options="{'no_create': True}"/><field name="deduct" invisible="not fault_id"/></group></group>
+    <footer><button name="action_save" string="Save" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+    <record id="view_tailor_bulk_form" model="ir.ui.view">
+        <field name="name">tailor.bulk.form</field>
+        <field name="model">tailor.bulk</field>
+        <field name="arch" type="xml">
+<form><field name="order_id" invisible="1"/><field name="company_id" invisible="1"/><field name="client_id" invisible="1"/>
+    <group><group><field name="type_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="how" widget="radio"/></group><group><field name="quantity" invisible="how == 'size'"/><field name="fabric_from"/><field name="fabric_id" invisible="fabric_from != 'stock'" required="fabric_from == 'stock'" options="{'no_create': True}"/></group></group>
+    <field name="size_line_ids" invisible="how != 'size'"><tree editable="bottom"><field name="size"/><field name="quantity"/></tree></field>
+    <group invisible="how != 'people'"><field name="member_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="names" placeholder="Name, number, class or department, size&#10;One person per line"/></group>
+    <footer><button name="action_add" string="Add" type="object" class="btn-primary" /><button string="Close" special="cancel" class="btn-secondary"/></footer></form>
+        </field>
+    </record>
+</odoo>
