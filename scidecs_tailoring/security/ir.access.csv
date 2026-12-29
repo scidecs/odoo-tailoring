@@ -1,0 +1,108 @@
+id,name,model_id,group_id/id,operation,domain
+access_tailor_usage_settings_system,tailor.usage.settings,tailor.usage.settings,base.group_system,crud,
+access_tailor_branch_staff,tailor.branch,tailor.branch,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_branch_manager,tailor.branch,tailor.branch,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_branch_company,tailor.branch company,tailor.branch,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_stage_staff,tailor.stage,tailor.stage,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_stage_manager,tailor.stage,tailor.stage,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_stage_company,tailor.stage company,tailor.stage,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_staff_staff,tailor.staff,tailor.staff,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_staff_manager,tailor.staff,tailor.staff,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_staff_company,tailor.staff company,tailor.staff,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_measure_field_staff,tailor.measure.field,tailor.measure.field,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_measure_field_manager,tailor.measure.field,tailor.measure.field,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_measure_field_company,tailor.measure.field company,tailor.measure.field,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_garment_type_staff,tailor.garment.type,tailor.garment.type,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_garment_type_manager,tailor.garment.type,tailor.garment.type,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_garment_type_company,tailor.garment.type company,tailor.garment.type,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_type_measure_staff,tailor.type.measure,tailor.type.measure,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_type_measure_manager,tailor.type.measure,tailor.type.measure,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_type_measure_company,tailor.type.measure company,tailor.type.measure,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_type_trim_staff,tailor.type.trim,tailor.type.trim,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_type_trim_manager,tailor.type.trim,tailor.type.trim,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_type_trim_company,tailor.type.trim company,tailor.type.trim,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_choice_group_staff,tailor.choice.group,tailor.choice.group,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_choice_group_manager,tailor.choice.group,tailor.choice.group,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_choice_group_company,tailor.choice.group company,tailor.choice.group,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_choice_staff,tailor.choice,tailor.choice,scidecs_tailoring.group_tailor_staff,r,
+access_tailor_choice_manager,tailor.choice,tailor.choice,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_choice_company,tailor.choice company,tailor.choice,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_client_staff,tailor.client,tailor.client,scidecs_tailoring.group_tailor_staff,r,"[('worn_ids.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_client_counter,tailor.client,tailor.client,scidecs_tailoring.group_tailor_counter,cru,
+access_tailor_client_manager,tailor.client,tailor.client,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_client_company,tailor.client company,tailor.client,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_measure_set_staff,tailor.measure.set,tailor.measure.set,scidecs_tailoring.group_tailor_staff,r,"['|', ('is_size', '=', True), ('garment_ids.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_measure_set_counter,tailor.measure.set,tailor.measure.set,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_measure_set_company,tailor.measure.set company,tailor.measure.set,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_measure_line_staff,tailor.measure.line,tailor.measure.line,scidecs_tailoring.group_tailor_staff,r,"['|', ('set_id.is_size', '=', True), ('set_id.garment_ids.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_measure_line_counter,tailor.measure.line,tailor.measure.line,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_measure_line_company,tailor.measure.line company,tailor.measure.line,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_cloth_staff,tailor.cloth,tailor.cloth,scidecs_tailoring.group_tailor_staff,r,"[('garment_ids.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_cloth_counter,tailor.cloth,tailor.cloth,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_cloth_company,tailor.cloth company,tailor.cloth,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_order_counter,tailor.order,tailor.order,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_order_company,tailor.order company,tailor.order,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_order_line_counter,tailor.order.line,tailor.order.line,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_order_line_company,tailor.order.line company,tailor.order.line,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_garment_staff,tailor.garment,tailor.garment,scidecs_tailoring.group_tailor_staff,r,"[('task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_garment_counter,tailor.garment,tailor.garment,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_garment_company,tailor.garment company,tailor.garment,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_garment_design_staff,tailor.garment.design,tailor.garment.design,scidecs_tailoring.group_tailor_staff,r,"[('garment_id.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_garment_design_counter,tailor.garment.design,tailor.garment.design,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_garment_design_company,tailor.garment.design company,tailor.garment.design,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_garment_photo_staff,tailor.garment.photo,tailor.garment.photo,scidecs_tailoring.group_tailor_staff,r,"[('garment_id.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_garment_photo_counter,tailor.garment.photo,tailor.garment.photo,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_garment_photo_company,tailor.garment.photo company,tailor.garment.photo,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_garment_trim_staff,tailor.garment.trim,tailor.garment.trim,scidecs_tailoring.group_tailor_staff,r,"[('garment_id.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_garment_trim_counter,tailor.garment.trim,tailor.garment.trim,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_garment_trim_company,tailor.garment.trim company,tailor.garment.trim,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_task_staff,tailor.task,tailor.task,scidecs_tailoring.group_tailor_staff,r,"[('staff_id.user_id', '=', user.id)]"
+access_tailor_task_counter,tailor.task,tailor.task,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_task_company,tailor.task company,tailor.task,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_jobwork_staff,tailor.jobwork,tailor.jobwork,scidecs_tailoring.group_tailor_staff,r,"[('staff_id.user_id', '=', user.id)]"
+access_tailor_jobwork_counter,tailor.jobwork,tailor.jobwork,scidecs_tailoring.group_tailor_counter,cru,
+access_tailor_jobwork_manager,tailor.jobwork,tailor.jobwork,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_jobwork_company,tailor.jobwork company,tailor.jobwork,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_trial_staff,tailor.trial,tailor.trial,scidecs_tailoring.group_tailor_staff,r,"[('garment_id.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_trial_counter,tailor.trial,tailor.trial,scidecs_tailoring.group_tailor_counter,crud,
+rule_tailor_trial_company,tailor.trial company,tailor.trial,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_rework_staff,tailor.rework,tailor.rework,scidecs_tailoring.group_tailor_staff,r,"[('garment_id.task_ids.staff_id.user_id', '=', user.id)]"
+access_tailor_rework_counter,tailor.rework,tailor.rework,scidecs_tailoring.group_tailor_counter,ru,
+rule_tailor_rework_company,tailor.rework company,tailor.rework,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_delivery_counter,tailor.delivery,tailor.delivery,scidecs_tailoring.group_tailor_counter,r,
+rule_tailor_delivery_company,tailor.delivery company,tailor.delivery,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_delivery_line_counter,tailor.delivery.line,tailor.delivery.line,scidecs_tailoring.group_tailor_counter,r,
+rule_tailor_delivery_line_company,tailor.delivery.line company,tailor.delivery.line,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_pay_plan_manager,tailor.pay.plan,tailor.pay.plan,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_pay_plan_company,tailor.pay.plan company,tailor.pay.plan,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_pay_rate_manager,tailor.pay.rate,tailor.pay.rate,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_pay_rate_company,tailor.pay.rate company,tailor.pay.rate,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_earning_staff,tailor.earning,tailor.earning,scidecs_tailoring.group_tailor_staff,r,"[('staff_id.user_id', '=', user.id)]"
+access_tailor_earning_manager,tailor.earning,tailor.earning,scidecs_tailoring.group_tailor_manager,rd,
+rule_tailor_earning_company,tailor.earning company,tailor.earning,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_pay_statement_staff,tailor.pay.statement,tailor.pay.statement,scidecs_tailoring.group_tailor_staff,r,"[('staff_id.user_id', '=', user.id), ('state', '!=', 'draft')]"
+access_tailor_pay_statement_manager,tailor.pay.statement,tailor.pay.statement,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_pay_statement_company,tailor.pay.statement company,tailor.pay.statement,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_pay_statement_line_staff,tailor.pay.statement.line,tailor.pay.statement.line,scidecs_tailoring.group_tailor_staff,r,"[('statement_id.staff_id.user_id', '=', user.id), ('statement_id.state', '!=', 'draft')]"
+access_tailor_pay_statement_line_manager,tailor.pay.statement.line,tailor.pay.statement.line,scidecs_tailoring.group_tailor_manager,crud,
+rule_tailor_pay_statement_line_company,tailor.pay.statement.line company,tailor.pay.statement.line,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_advance_staff,tailor.advance,tailor.advance,scidecs_tailoring.group_tailor_staff,r,"[('staff_id.user_id', '=', user.id)]"
+access_tailor_advance_manager,tailor.advance,tailor.advance,scidecs_tailoring.group_tailor_manager,rd,
+rule_tailor_advance_company,tailor.advance company,tailor.advance,,crud,"[('company_id', 'in', company_ids)]"
+access_tailor_cut_staff,tailor.cut,tailor.cut,scidecs_tailoring.group_tailor_staff,cru,
+access_tailor_payment_counter,tailor.payment,tailor.payment,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_payment_line_counter,tailor.payment.line,tailor.payment.line,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_deliver_counter,tailor.deliver,tailor.deliver,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_deliver_line_counter,tailor.deliver.line,tailor.deliver.line,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_cancel_counter,tailor.cancel,tailor.cancel,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_give_counter,tailor.give,tailor.give,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_trial_result_counter,tailor.trial.result,tailor.trial.result,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_problem_counter,tailor.problem,tailor.problem,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_bulk_counter,tailor.bulk,tailor.bulk,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_bulk_size_counter,tailor.bulk.size,tailor.bulk.size,scidecs_tailoring.group_tailor_counter,crud,
+access_tailor_refund_manager,tailor.refund,tailor.refund,scidecs_tailoring.group_tailor_manager,crud,
+access_tailor_staff_payment_manager,tailor.staff.payment,tailor.staff.payment,scidecs_tailoring.group_tailor_manager,crud,
+access_account_move_tailor,account.move,account.move,scidecs_tailoring.group_tailor_counter,r,"[('tailor_order_id', '!=', False)]"
+access_account_move_line_tailor,account.move.line,account.move.line,scidecs_tailoring.group_tailor_counter,r,"[('move_id.tailor_order_id', '!=', False)]"
+access_account_payment_tailor,account.payment,account.payment,scidecs_tailoring.group_tailor_counter,r,"[('tailor_order_id', '!=', False)]"
+access_account_journal_tailor,account.journal,account.journal,scidecs_tailoring.group_tailor_counter,r,

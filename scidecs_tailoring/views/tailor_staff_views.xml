@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailor_staff_list" model="ir.ui.view">
+        <field name="name">tailor.staff.list</field>
+        <field name="model">tailor.staff</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="role"/><field name="outside"/><field name="stage_ids" widget="many2many_tags"/><field name="open_count"/><field name="plan_id" optional="show"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_staff_form" model="ir.ui.view">
+        <field name="name">tailor.staff.form</field>
+        <field name="model">tailor.staff</field>
+        <field name="arch" type="xml">
+<form><header><button name="%(action_tailor_staff_payment)d" string="Give Advance" type="action" context="{'default_staff_id': id}" groups="scidecs_tailoring.group_tailor_manager" invisible="not id"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <div class="oe_button_box" name="button_box"><button name="action_view_work" type="object" class="oe_stat_button"><field name="open_count" widget="statinfo" string="Pieces Now"/></button></div><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+    <div class="oe_title"><h1><field name="name" placeholder="Name"/></h1></div>
+    <group><group><field name="role"/><field name="outside"/><field name="stage_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Any work"/><field name="branch_id" options="{'no_create': True}"/></group><group><field name="phone" widget="phone"/><field name="address"/><field name="user_id" options="{'no_create': True}"/></group></group>
+    <notebook><page string="Pay" name="pay" groups="scidecs_tailoring.group_tailor_manager"><group><group><field name="plan_id"/><field name="salary"/></group><group><field name="date_joined"/><field name="date_left"/><field name="partner_id"/></group></group></page><page string="Notes" name="notes"><field name="note"/></page></notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_tailor_staff_search" model="ir.ui.view">
+        <field name="name">tailor.staff.search</field>
+        <field name="model">tailor.staff</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="role"/><filter name="outside" string="Works Outside" domain="[('outside', '=', True)]"/><filter name="archived" string="Archived" domain="[('active', '=', False)]"/><group><filter name="by_role" string="Role" context="{'group_by': 'role'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_tailor_staff" model="ir.actions.act_window">
+        <field name="name">Tailors and Job Workers</field><field name="res_model">tailor.staff</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your first tailor</p><p>Tailors, cutters, embroiderers and people who work outside.</p></field>
+    </record>
+    <record id="view_tailor_pay_plan_list" model="ir.ui.view">
+        <field name="name">tailor.pay.plan.list</field>
+        <field name="model">tailor.pay.plan</field>
+        <field name="arch" type="xml">
+<list><field name="sequence" widget="handle"/><field name="name"/><field name="terms"/><field name="sale_percent" optional="show"/><field name="staff_ids" widget="many2many_tags" optional="show"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_pay_plan_form" model="ir.ui.view">
+        <field name="name">tailor.pay.plan.form</field>
+        <field name="model">tailor.pay.plan</field>
+        <field name="arch" type="xml">
+<form><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="active" invisible="1"/><widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/><div class="oe_title"><h1><field name="name" placeholder="For example Stitching per Piece"/></h1></div>
+    <group><group><field name="terms" widget="radio"/></group><group><field name="minimum"/><field name="sale_percent"/></group></group>
+    <field name="rate_ids" invisible="terms == 'salary'"><list editable="bottom"><field name="company_id" column_invisible="1"/><field name="sequence" widget="handle"/><field name="type_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="stage_ids" widget="many2many_tags" options="{'no_create': True}"/><field name="pay"/><field name="value"/></list></field>
+    <p class="text-muted" invisible="terms == 'salary'">The line that fits best counts: garment and step first, then garment, then step, then a line for everything.</p></sheet></form>
+        </field>
+    </record>
+    <record id="action_tailor_pay_plan" model="ir.actions.act_window">
+        <field name="name">Pay Plans</field><field name="res_model">tailor.pay.plan</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a pay plan</p><p>Per piece by garment and step, a salary, or both, and a commission for the person who takes the order.</p></field>
+    </record>
+    <record id="view_tailor_earning_list" model="ir.ui.view">
+        <field name="name">tailor.earning.list</field>
+        <field name="model">tailor.earning</field>
+        <field name="arch" type="xml">
+<list create="0" edit="0"><field name="date"/><field name="staff_id"/><field name="kind"/><field name="name"/><field name="quantity" sum="Pieces"/><field name="rate"/><field name="amount" sum="Earned"/><field name="currency_id" column_invisible="1"/><field name="statement_id" optional="show"/><button name="action_drop" string="Remove" type="object" class="btn-link" invisible="kind != 'deduct'" groups="scidecs_tailoring.group_tailor_manager" confirm="Remove this deduction?"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_earning_search" model="ir.ui.view">
+        <field name="name">tailor.earning.search</field>
+        <field name="model">tailor.earning</field>
+        <field name="arch" type="xml">
+<search><field name="staff_id"/><field name="name"/><filter name="open" string="Not on a Statement" domain="[('statement_id', '=', False)]"/><filter name="deduct" string="Deductions" domain="[('kind', '=', 'deduct')]"/><separator/><filter name="date" string="Date" date="date"/><group><filter name="by_staff" string="Person" context="{'group_by': 'staff_id'}"/><filter name="by_stage" string="Step" context="{'group_by': 'stage_id'}"/><filter name="by_type" string="Garment" context="{'group_by': 'type_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_tailor_earning_pivot" model="ir.ui.view">
+        <field name="name">tailor.earning.pivot</field>
+        <field name="model">tailor.earning</field>
+        <field name="arch" type="xml">
+<pivot><field name="staff_id" type="row"/><field name="date" type="col" interval="month"/><field name="amount" type="measure"/><field name="quantity" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_tailor_earning" model="ir.actions.act_window">
+        <field name="name">Earnings</field><field name="res_model">tailor.earning</field><field name="view_mode">list,pivot</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No earnings yet</p><p>A finished step is noted here with its rate.</p></field>
+    </record>
+    <record id="view_tailor_pay_statement_list" model="ir.ui.view">
+        <field name="name">tailor.pay.statement.list</field>
+        <field name="model">tailor.pay.statement</field>
+        <field name="arch" type="xml">
+<list><field name="staff_id"/><field name="date_from"/><field name="date_to"/><field name="earned" sum="Earned"/><field name="advances" optional="show"/><field name="to_pay" sum="To Pay"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge" decoration-success="state == 'paid'" decoration-info="state == 'confirmed'"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_pay_statement_form" model="ir.ui.view">
+        <field name="name">tailor.pay.statement.form</field>
+        <field name="model">tailor.pay.statement</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_calculate" string="Calculate" type="object" class="btn-primary" invisible="state != 'draft' or not id" groups="scidecs_tailoring.group_tailor_manager"/><button name="action_confirm" string="Confirm" type="object" class="btn-secondary" invisible="state != 'draft' or not line_ids" groups="scidecs_tailoring.group_tailor_manager"/><button name="action_pay" string="Pay" type="object" class="btn-primary" invisible="state != 'confirmed'" groups="scidecs_tailoring.group_tailor_manager"/><button name="action_draft" string="Back to Draft" type="object" invisible="state != 'confirmed'" groups="scidecs_tailoring.group_tailor_manager"/><button name="action_print" string="Print" type="object" invisible="not line_ids"/><field name="state" widget="statusbar"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="staff_id" readonly="state != 'draft'" options="{'no_create': True}"/><field name="branch_id" readonly="state != 'draft'" options="{'no_create': True}"/></group><group><field name="date_from" readonly="state != 'draft'"/><field name="date_to" readonly="state != 'draft'"/></group></group>
+    <notebook><page string="Earnings" name="lines"><field name="line_ids" readonly="state != 'draft'"><list editable="bottom"><field name="currency_id" column_invisible="1"/><field name="by_hand" column_invisible="1"/><field name="kind"/><field name="name" readonly="not by_hand"/><field name="amount" readonly="not by_hand"/></list></field></page>
+        <page string="Work in Detail" name="detail"><field name="earning_ids"><list><field name="date"/><field name="name"/><field name="quantity"/><field name="rate"/><field name="amount"/><field name="currency_id" column_invisible="1"/></list></field></page>
+        <page string="Advances" name="advances" invisible="not advance_ids"><field name="advance_ids"><list><field name="date"/><field name="amount"/><field name="currency_id" column_invisible="1"/><field name="note"/></list></field></page></notebook>
+    <group class="oe_subtotal_footer"><field name="earned"/><field name="advances"/><field name="to_pay" class="oe_subtotal_footer_separator"/></group></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_tailor_pay_statement_search" model="ir.ui.view">
+        <field name="name">tailor.pay.statement.search</field>
+        <field name="model">tailor.pay.statement</field>
+        <field name="arch" type="xml">
+<search><field name="staff_id"/><filter name="open" string="Not Paid" domain="[('state', '!=', 'paid')]"/><group><filter name="by_staff" string="Person" context="{'group_by': 'staff_id'}"/><filter name="by_month" string="Month" context="{'group_by': 'date_from:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_tailor_pay_statement" model="ir.actions.act_window">
+        <field name="name">Pay Statements</field><field name="res_model">tailor.pay.statement</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Make the first pay statement</p><p>Choose the person and month, then press Calculate.</p></field>
+    </record>
+    <record id="view_tailor_advance_list" model="ir.ui.view">
+        <field name="name">tailor.advance.list</field>
+        <field name="model">tailor.advance</field>
+        <field name="arch" type="xml">
+<list create="0" edit="0"><field name="date"/><field name="staff_id"/><field name="amount" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="note"/><field name="statement_id"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="action_tailor_advance" model="ir.actions.act_window">
+        <field name="name">Advances</field><field name="res_model">tailor.advance</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No advances</p><p>An advance is taken off the next pay statement.</p></field>
+    </record>
+</odoo>
