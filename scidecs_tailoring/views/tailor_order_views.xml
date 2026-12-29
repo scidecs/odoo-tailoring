@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailor_order_list" model="ir.ui.view">
+        <field name="name">tailor.order.list</field>
+        <field name="model">tailor.order</field>
+        <field name="arch" type="xml">
+<list decoration-muted="state == 'cancelled'"><field name="name"/><field name="client_id"/><field name="phone" optional="hide"/><field name="kind" optional="hide"/><field name="date"/><field name="promised_date"/><field name="urgent" optional="show"/><field name="piece_count" optional="show"/><field name="ready_count" optional="show"/><field name="amount_total" sum="Total"/><field name="balance" sum="Still to Pay"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge" decoration-info="state in ('confirmed', 'work')" decoration-warning="state == 'part'" decoration-success="state in ('done', 'ready', 'delivered')" decoration-danger="state in ('cancelled', 'refunded')"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_order_kanban" model="ir.ui.view">
+        <field name="name">tailor.order.kanban</field>
+        <field name="model">tailor.order</field>
+        <field name="arch" type="xml">
+<kanban><field name="currency_id"/><templates><t t-name="card"><div class="d-flex justify-content-between"><b><field name="name"/></b><field name="state" widget="badge"/></div><div><field name="client_id"/></div><div class="text-muted">Ready by <field name="promised_date"/></div><div class="d-flex justify-content-between"><span><field name="piece_count"/> piece(s)</span><b><field name="amount_total" widget="monetary"/></b></div></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_tailor_order_form" model="ir.ui.view">
+        <field name="name">tailor.order.form</field>
+        <field name="model">tailor.order</field>
+        <field name="arch" type="xml">
+<form><header>
+        <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+        <button name="action_deliver" string="Deliver" type="object" class="btn-primary" invisible="state not in ('confirmed', 'part') or (not ready_count and not has_lines)"/>
+        <button name="action_deliver" string="Sell Now" type="object" class="btn-primary" invisible="state != 'draft' or kind != 'counter'"/>
+        <button name="action_pay" string="Payment" type="object" class="btn-secondary" invisible="state == 'draft' or balance == 0"/>
+        <button name="action_bulk" string="Add Sizes or People" type="object" invisible="kind != 'bulk' or state in ('done', 'cancelled')"/>
+        <button name="action_give_work" string="Give Work" type="object" invisible="state not in ('confirmed', 'part') or kind == 'counter'"/>
+        <button name="action_print" string="Print Slip" type="object" invisible="state == 'draft'"/>
+        <button name="action_print_tags" string="Print Tags" type="object" invisible="state in ('draft', 'cancelled') or kind == 'counter'"/>
+        <button name="action_print_cards" string="Job Cards" type="object" invisible="state in ('draft', 'cancelled') or kind == 'counter'"/>
+        <button name="action_whatsapp_ready" string="WhatsApp: Ready" type="object" invisible="not ready_count"/>
+        <button name="action_whatsapp" string="WhatsApp" type="object" invisible="not phone or ready_count or state == 'draft'"/>
+        <button name="action_draft" string="Back to New" type="object" invisible="state != 'cancelled'"/>
+        <button name="action_cancel" string="Cancel Garments or Order" type="object" invisible="state in ('done', 'cancelled')"/>
+        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+    </header>
+    <div class="alert alert-warning mb-0" role="status" invisible="not warning"><field name="warning" readonly="1" nolabel="1"/></div>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="has_lines" invisible="1"/><field name="load" invisible="1"/><field name="ready_count" invisible="1"/>
+    <div class="oe_button_box" name="button_box">
+        <button name="action_view_garments" type="object" class="oe_stat_button" invisible="kind == 'counter'"><field name="piece_count" widget="statinfo" string="Pieces"/></button>
+        <button name="action_view_deliveries" type="object" class="oe_stat_button" invisible="not delivery_count"><field name="delivery_count" widget="statinfo" string="Deliveries"/></button>
+    </div>
+    <div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="client_id" readonly="state != 'draft'" context="{'default_company_id': company_id}"/><field name="phone" widget="phone"/><field name="kind" readonly="state != 'draft'"/><field name="staff_id" options="{'no_create': True}"/><field name="branch_id" readonly="state != 'draft'" options="{'no_create': True}" groups="scidecs_tailoring.group_tailor_manager"/></group>
+        <group><field name="date" readonly="state != 'draft'"/><field name="trial_date" invisible="kind == 'counter'"/><field name="promised_date" invisible="kind == 'counter'"/><div class="text-muted" colspan="2" invisible="not load or kind == 'counter' or state != 'draft'"><field name="load" class="oe_inline"/> piece(s) of other orders are promised for that day.</div>
+            <field name="urgent" invisible="kind == 'counter'"/><field name="urgent_percent" invisible="not urgent or kind == 'counter'"/><field name="discount"/></group></group>
+    <notebook>
+        <page string="Garments" name="garments" invisible="kind == 'counter'"><field name="garment_ids" context="{'default_order_id': id}" readonly="state in ('done', 'cancelled')"><list decoration-muted="state in ('cancelled', 'refunded')" decoration-warning="set_missing and state in ('draft', 'work')">
+            <field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="sequence" widget="handle"/><field name="code"/><field name="type_id"/><field name="person_id"/><field name="set_missing" column_invisible="1"/><field name="size" column_invisible="parent.kind != 'bulk'"/><field name="design_text" optional="show"/><field name="quantity"/><field name="promised_date" optional="hide"/><field name="stage_id" optional="show"/><field name="state" widget="badge" optional="hide"/><field name="price_total"/><button name="action_open" string="Open" type="object" class="btn-link" invisible="not code"/></list></field></page>
+        <page string="Products and Charges" name="lines"><field name="line_ids" readonly="state in ('done', 'cancelled')"><list editable="bottom" decoration-muted="cancelled"><field name="company_id" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="cancelled" column_invisible="1"/><field name="sequence" widget="handle"/><field name="kind" readonly="billed"/><field name="product_id" readonly="billed or kind != 'product'" force_save="1"/><field name="name" readonly="billed"/><field name="garment_id" optional="hide"/><field name="quantity" readonly="billed"/><field name="uom_id" optional="show"/><field name="price_unit" readonly="billed"/><field name="discount" readonly="billed" optional="hide"/><field name="tax_ids" widget="many2many_tags" readonly="billed" optional="show" options="{'no_create': True}"/><field name="price_total"/><field name="billed"/></list></field></page>
+        <page string="Payments and Deliveries" name="money" invisible="state == 'draft'"><field name="payment_ids" readonly="1"><list create="0" delete="0"><field name="date"/><field name="journal_id"/><field name="payment_type"/><field name="amount"/><field name="currency_id" column_invisible="1"/><field name="state"/></list></field>
+            <separator string="Deliveries"/><field name="delivery_ids" readonly="1"><list><field name="name"/><field name="kind"/><field name="date"/><field name="piece_count"/><field name="amount_total"/><field name="currency_id" column_invisible="1"/><button name="action_print" string="Print" type="object"/></list></field></page>
+        <page string="Notes" name="notes"><field name="note" placeholder="Printed on the slip"/></page>
+    </notebook>
+    <group class="oe_subtotal_footer"><field name="amount_tax"/><field name="amount_total" class="oe_subtotal_footer_separator"/><field name="amount_paid" invisible="state == 'draft'"/><field name="balance" invisible="state == 'draft'"/><field name="advance_wanted" invisible="state != 'draft' or kind == 'counter'"/></group>
+    </sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_tailor_order_search" model="ir.ui.view">
+        <field name="name">tailor.order.search</field>
+        <field name="model">tailor.order</field>
+        <field name="arch" type="xml">
+<search><field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('client_id.name', 'ilike', self), ('client_id.phone', 'ilike', self)]"/><field name="client_id"/>
+    <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'confirmed', 'part'))]"/><filter name="late" string="Late" domain="[('state', 'in', ('confirmed', 'part')), ('promised_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/><filter name="urgent" string="Urgent" domain="[('urgent', '=', True)]"/>
+    <separator/><filter name="unpaid" string="Delivered, Not Paid" domain="[('due', '&gt;', 0)]"/><filter name="back" string="Money to Give Back" domain="[('balance', '&lt;', 0)]"/><separator/><filter name="bulk" string="Bulk" domain="[('kind', '=', 'bulk')]"/><filter name="counter" string="Counter Sales" domain="[('kind', '=', 'counter')]"/>
+    <group><filter name="by_state" string="Status" context="{'group_by': 'state'}"/><filter name="by_client" string="Customer" context="{'group_by': 'client_id'}"/><filter name="by_day" string="Promised" context="{'group_by': 'promised_date:week'}"/><filter name="by_staff" string="Taken By" context="{'group_by': 'staff_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="view_tailor_order_pivot" model="ir.ui.view">
+        <field name="name">tailor.order.pivot</field>
+        <field name="model">tailor.order</field>
+        <field name="arch" type="xml">
+<pivot><field name="date" type="col" interval="month"/><field name="kind" type="row"/><field name="amount_total" type="measure"/><field name="balance" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_tailor_order" model="ir.actions.act_window">
+        <field name="name">Orders</field><field name="res_model">tailor.order</field><field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('kind', '!=', 'counter')]</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Take your first order</p><p>Choose the customer, add a garment for each piece, and confirm. Tags and the order slip are ready to print.</p></field>
+    </record>
+    <record id="action_tailor_order_counter" model="ir.actions.act_window">
+        <field name="name">Counter Sales</field><field name="res_model">tailor.order</field><field name="view_mode">list,form</field>
+        <field name="domain">[('kind', '=', 'counter')]</field>
+        <field name="context">{'default_kind': 'counter'}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Sell something from the shelf</p><p>Fabric by the metre, ties or ready-made garments. Press Sell Now to bill and take the payment.</p></field>
+    </record>
+    <record id="view_tailor_order_line_list" model="ir.ui.view">
+        <field name="name">tailor.order.line.list</field>
+        <field name="model">tailor.order.line</field>
+        <field name="arch" type="xml">
+<list><field name="order_id"/><field name="name"/><field name="quantity"/><field name="price_total"/><field name="currency_id" column_invisible="1"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_delivery_list" model="ir.ui.view">
+        <field name="name">tailor.delivery.list</field>
+        <field name="model">tailor.delivery</field>
+        <field name="arch" type="xml">
+<list create="0"><field name="name"/><field name="kind"/><field name="order_id"/><field name="client_id"/><field name="date"/><field name="piece_count"/><field name="amount_total" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="invoice_state" optional="show"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_delivery_form" model="ir.ui.view">
+        <field name="name">tailor.delivery.form</field>
+        <field name="model">tailor.delivery</field>
+        <field name="arch" type="xml">
+<form create="0"><header><button name="action_print" string="Print Bill" type="object" class="btn-primary"/><button name="action_view_invoice" string="Invoice" type="object" invisible="not invoice_id"/><button name="action_undo" string="Undo Delivery" type="object" invisible="kind == 'back' or not line_ids" confirm="The garments go back to Ready and are billed again later. Continue?" groups="scidecs_tailoring.group_tailor_manager"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <div class="oe_title"><h1><field name="name"/></h1></div><group><group><field name="order_id"/><field name="client_id"/><field name="kind"/></group><group><field name="date"/><field name="received_by"/><field name="invoice_id"/><field name="invoice_state" invisible="not invoice_id"/><field name="note"/></group></group>
+    <field name="line_ids"><list><field name="currency_id" column_invisible="1"/><field name="name"/><field name="quantity"/><field name="price_unit" widget="monetary"/><field name="tax_ids" widget="many2many_tags"/><field name="price_total"/></list></field>
+    <group class="oe_subtotal_footer"><field name="amount_untaxed"/><field name="amount_tax"/><field name="amount_total" class="oe_subtotal_footer_separator"/></group></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_tailor_delivery_search" model="ir.ui.view">
+        <field name="name">tailor.delivery.search</field>
+        <field name="model">tailor.delivery</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="order_id"/><field name="client_id"/><filter name="back" string="Taken Back" domain="[('kind', '=', 'back')]"/><separator/><filter name="date" string="Date" date="date"/><group><filter name="by_client" string="Customer" context="{'group_by': 'client_id'}"/><filter name="by_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_tailor_delivery" model="ir.actions.act_window">
+        <field name="name">Deliveries</field><field name="res_model">tailor.delivery</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing handed over yet</p><p>Every delivery has its bill and an invoice with the same total.</p></field>
+    </record>
+    <record id="view_tailor_delivery_line_pivot" model="ir.ui.view">
+        <field name="name">tailor.delivery.line.pivot</field>
+        <field name="model">tailor.delivery.line</field>
+        <field name="arch" type="xml">
+<pivot><field name="date" type="col" interval="month"/><field name="part" type="row"/><field name="type_id" type="row"/><field name="quantity" type="measure"/><field name="price_subtotal" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_tailor_delivery_line_graph" model="ir.ui.view">
+        <field name="name">tailor.delivery.line.graph</field>
+        <field name="model">tailor.delivery.line</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="date" interval="month"/><field name="part"/><field name="price_subtotal" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_tailor_delivery_line_list" model="ir.ui.view">
+        <field name="name">tailor.delivery.line.list</field>
+        <field name="model">tailor.delivery.line</field>
+        <field name="arch" type="xml">
+<list create="0" edit="0"><field name="date"/><field name="client_id"/><field name="name"/><field name="part"/><field name="quantity"/><field name="price_subtotal" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_tailor_delivery_line_search" model="ir.ui.view">
+        <field name="name">tailor.delivery.line.search</field>
+        <field name="model">tailor.delivery.line</field>
+        <field name="arch" type="xml">
+<search><field name="client_id"/><field name="type_id"/><filter name="garments" string="Garments" domain="[('part', '=', 'make')]"/><filter name="fabric" string="Fabric" domain="[('part', '=', 'fabric')]"/><separator/><filter name="date" string="Date" date="date"/><group><filter name="by_type" string="Garment" context="{'group_by': 'type_id'}"/><filter name="by_client" string="Customer" context="{'group_by': 'client_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_tailor_sales" model="ir.actions.act_window">
+        <field name="name">Sales</field><field name="res_model">tailor.delivery.line</field><field name="view_mode">pivot,graph,list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No sales yet</p><p>What was delivered, before tax, less what was taken back.</p></field>
+    </record>
+</odoo>
